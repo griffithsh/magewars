@@ -17,8 +17,9 @@ type Frame struct {
 }
 
 type Frameset struct {
-	frames   []Frame
-	progress time.Duration
+	animationName string
+	frames        []Frame
+	progress      time.Duration
 }
 
 func (f *Frameset) Duration() time.Duration {
@@ -91,7 +92,7 @@ func (s *AnimationSystem) Update(w *ecs.World, t time.Duration) error {
 
 		// For anything with an AnimationCommand Component but no Frameset
 		// Component, initialise a Frameset Component for the entity
-		if ac != nil && fs == nil {
+		if ac != nil && (fs == nil || ac.AnimationName != fs.animationName) {
 			// load the frameset info from archive, check the start command to initialise the frames
 			frames, ok := s.provider.GetAnimation(ac.AnimationName)
 			if !ok {
@@ -99,7 +100,8 @@ func (s *AnimationSystem) Update(w *ecs.World, t time.Duration) error {
 			}
 
 			fs := Frameset{
-				frames: frames,
+				animationName: ac.AnimationName,
+				frames:        frames,
 			}
 			switch ac.Start {
 			case RandomFrame:

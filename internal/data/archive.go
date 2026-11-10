@@ -89,14 +89,6 @@ func (a *Archive) interpret(filename string, r io.Reader) error {
 	// second level of extension too. Inputting sample.foo.txt would return
 	// ".foo.txt". Whereas sample.txt returns just ".txt". A .json file just
 	// declares the encoding, but a *.world.json file hints at a schema also.
-	getExt := func(filename string) string {
-		separated := strings.Split(filename, ".")
-		encoding := separated[len(separated)-1]
-		if len(separated) > 2 {
-			return fmt.Sprintf(".%s.%s", separated[len(separated)-2], encoding)
-		}
-		return "." + encoding
-	}
 
 	switch getExt(filename) {
 	case ".png":
@@ -148,7 +140,18 @@ func (a *Archive) interpret(filename string, r io.Reader) error {
 
 			frames = append(frames, frame)
 		}
-		a.animations[filename] = frames
+		key := strings.TrimSuffix(filename, getExt(filename))
+		fmt.Printf("adding animation from CSV for %s\n", key)
+		a.animations[key] = frames
+	case ".aseprite.json":
+		anims, err := interpretAseprite(filename, r)
+		if err != nil {
+			return err
+		}
+		for key, frames := range anims {
+			fmt.Printf("adding animation from aseprite JSON for %s\n", key)
+			a.animations[key] = frames
+		}
 	case ".tmx":
 		tmx, err := interpretTMX(r)
 		if err != nil {
