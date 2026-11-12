@@ -345,11 +345,13 @@ func (a *Archive) GetLevel(name string) (val *game.Level, ok bool) {
 	}
 
 	level := game.Level{
-		Name:       name,
-		TileWidth:  m.TileWidth,
-		TileHeight: m.TileHeight,
-		Tiles:      tiles,
-		Tileset:    tilesets,
+		Name:          name,
+		TileWidth:     m.TileWidth,
+		TileHeight:    m.TileHeight,
+		WidthInTiles:  m.Width,
+		HeightInTiles: m.Height,
+		Tiles:         tiles,
+		Tileset:       tilesets,
 	}
 
 	a.levels[name] = &level
