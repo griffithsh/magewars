@@ -72,9 +72,12 @@ Multiple builds (no WASM)
   - publishes events (load complete)
   - What component does this operate on though?
     - potentially only need hierarchy/dependancy stuff
-- CameraSystem (follow a mage, hang on, what entity and components does this thing operate on?)
+- CameraSystem ✅
 - Artwork
   - A mage sprite
   - An animated fireball sprite
   - A tileset
+    - tile(s) for grass (walkable)
+    - tile(s) for dirt (walkable)
+    - tile(s) for rocks/boulders (impassable)
 - ControlSystem (TODO: what is this thing's remit exactly?)

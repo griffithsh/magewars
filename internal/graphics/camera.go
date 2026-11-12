@@ -8,7 +8,9 @@ import (
 	"github.com/griffithsh/magewars/internal/game"
 )
 
-// CameraBounds defines min and max world coordinates for camera clamping.
+// CameraBounds defines the world-coordinate rectangle that the camera viewport
+// must stay within. When enabled, the camera focus is clamped so that no part
+// of the viewport extends beyond these bounds.
 type CameraBounds struct {
 	MinX, MinY float64
 	MaxX, MaxY float64
@@ -24,6 +26,11 @@ type Camera struct {
 	Target      ecs.Entity   // Entity to track (0 if unattached/manual)
 	Offset      game.Vector2 // Offset relative to the target's center
 	Bounds      CameraBounds // Optional bounds clamping
+
+	// ScreenWidth and ScreenHeight are the current screen dimensions in
+	// pixels. They must be kept up to date by the game loop so that bounds
+	// clamping can account for the viewport size.
+	ScreenWidth, ScreenHeight float64
 }
 
 // NewCamera creates a new Camera with sensible defaults.
@@ -31,6 +38,19 @@ func NewCamera() *Camera {
 	return &Camera{
 		Zoom:        2.0,
 		FollowSpeed: 6.0,
+	}
+}
+
+// SetBoundsFromLevel configures camera bounds so the viewport never extends
+// beyond the level's pixel dimensions. The level's world-coordinate rectangle
+// is [0, 0] to [pixelWidth, pixelHeight].
+func (c *Camera) SetBoundsFromLevel(pixelWidth, pixelHeight float64) {
+	c.Bounds = CameraBounds{
+		MinX:    0,
+		MinY:    0,
+		MaxX:    pixelWidth,
+		MaxY:    pixelHeight,
+		Enabled: true,
 	}
 }
 
@@ -85,14 +105,45 @@ func (c *Camera) Update(w *ecs.World, dt time.Duration) {
 }
 
 func (c *Camera) clampToBounds() {
-	if c.X < c.Bounds.MinX {
-		c.X = c.Bounds.MinX
-	} else if c.X > c.Bounds.MaxX {
-		c.X = c.Bounds.MaxX
+	// The viewport in world units is ScreenWidth/Zoom × ScreenHeight/Zoom.
+	// We inset the allowed focus range by half the viewport so the edges of
+	// the viewport never extend beyond the level bounds.
+	zoom := c.Zoom
+	if zoom <= 0 {
+		zoom = 1
 	}
-	if c.Y < c.Bounds.MinY {
-		c.Y = c.Bounds.MinY
-	} else if c.Y > c.Bounds.MaxY {
-		c.Y = c.Bounds.MaxY
+
+	halfViewW := 0.0
+	halfViewH := 0.0
+	if c.ScreenWidth > 0 && c.ScreenHeight > 0 {
+		halfViewW = c.ScreenWidth / (2 * zoom)
+		halfViewH = c.ScreenHeight / (2 * zoom)
+	}
+
+	minX := c.Bounds.MinX + halfViewW
+	maxX := c.Bounds.MaxX - halfViewW
+	minY := c.Bounds.MinY + halfViewH
+	maxY := c.Bounds.MaxY - halfViewH
+
+	// If the level is smaller than the viewport, center the camera on the
+	// level rather than producing inverted min/max.
+	if minX > maxX {
+		minX = (c.Bounds.MinX + c.Bounds.MaxX) / 2
+		maxX = minX
+	}
+	if minY > maxY {
+		minY = (c.Bounds.MinY + c.Bounds.MaxY) / 2
+		maxY = minY
+	}
+
+	if c.X < minX {
+		c.X = minX
+	} else if c.X > maxX {
+		c.X = maxX
+	}
+	if c.Y < minY {
+		c.Y = minY
+	} else if c.Y > maxY {
+		c.Y = maxY
 	}
 }
