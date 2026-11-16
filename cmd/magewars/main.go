@@ -35,7 +35,9 @@ func main() {
 	w.Register(game.NewSteeringSystem())
 	w.Register(game.NewMotionSystem())
 	w.Register(game.NewCollisionSystem(bus))
+	w.Register(game.NewProjectileSystem(bus))
 	w.Register(game.NewCollisionReversionSystem(bus))
+	w.Register(ecs.NewExpirySystem())
 
 	// Load up the initial arena
 	level, ok := archive.GetLevel("arena")

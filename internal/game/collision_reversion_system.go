@@ -43,6 +43,10 @@ func getMass(w *ecs.World, e ecs.Entity) float64 {
 
 func (s *CollisionReversionSystem) Update(w *ecs.World, t time.Duration) error {
 	for _, evt := range s.events {
+		if ecs.Get[Projectile](w, evt.A) != nil || ecs.Get[Projectile](w, evt.B) != nil {
+			continue
+		}
+
 		p1 := ecs.Get[Position](w, evt.A)
 		p2 := ecs.Get[Position](w, evt.B)
 

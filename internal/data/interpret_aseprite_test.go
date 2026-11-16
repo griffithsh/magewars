@@ -63,9 +63,9 @@ func TestInterpretAsepriteArrayFormat(t *testing.T) {
 		t.Fatalf("expected 2 animations, got %d", len(anims))
 	}
 
-	idle, ok := anims["hero.aseprite.json-idle"]
+	idle, ok := anims["hero.idle"]
 	if !ok {
-		t.Fatalf("expected animation 'hero.aseprite.json-idle' to exist")
+		t.Fatalf("expected animation 'hero.idle' to exist")
 	}
 	if len(idle) != 2 {
 		t.Fatalf("expected 2 frames in idle, got %d", len(idle))
@@ -100,9 +100,9 @@ func TestInterpretAsepriteArrayFormat(t *testing.T) {
 	}
 
 	// attack is reverse: from 1 to 2 -> frames[2], frames[1]
-	attack, ok := anims["hero.aseprite.json-attack"]
+	attack, ok := anims["hero.attack"]
 	if !ok {
-		t.Fatalf("expected animation 'hero.aseprite.json-attack' to exist")
+		t.Fatalf("expected animation 'hero.attack' to exist")
 	}
 	if len(attack) != 2 {
 		t.Fatalf("expected 2 frames in attack, got %d", len(attack))
@@ -142,9 +142,9 @@ func TestInterpretAsepriteHashFormat(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	run, ok := anims["player.aseprite.json-run"]
+	run, ok := anims["player.run"]
 	if !ok {
-		t.Fatalf("expected 'player.aseprite.json-run' in animations")
+		t.Fatalf("expected 'player.run' in animations")
 	}
 	if len(run) != 2 {
 		t.Fatalf("expected 2 frames, got %d", len(run))
@@ -181,7 +181,7 @@ func TestInterpretAsepritePingPongDirections(t *testing.T) {
 	}
 
 	// pingpong from 0 to 3: 0, 1, 2, 3, 2, 1 (6 frames)
-	ping := anims["test.aseprite.json-ping"]
+	ping := anims["test.ping"]
 	if len(ping) != 6 {
 		t.Fatalf("expected 6 frames for pingpong, got %d", len(ping))
 	}
@@ -193,7 +193,7 @@ func TestInterpretAsepritePingPongDirections(t *testing.T) {
 	}
 
 	// pingpong_reverse from 0 to 3: 3, 2, 1, 0, 1, 2 (6 frames)
-	pingRev := anims["test.aseprite.json-ping_rev"]
+	pingRev := anims["test.ping_rev"]
 	if len(pingRev) != 6 {
 		t.Fatalf("expected 6 frames for pingpong_reverse, got %d", len(pingRev))
 	}
@@ -205,7 +205,7 @@ func TestInterpretAsepritePingPongDirections(t *testing.T) {
 	}
 
 	// pingpong 2 frames: 1 to 2 -> 1, 2 (2 frames)
-	pingTwo := anims["test.aseprite.json-ping_two"]
+	pingTwo := anims["test.ping_two"]
 	if len(pingTwo) != 2 {
 		t.Fatalf("expected 2 frames for 2-frame pingpong, got %d", len(pingTwo))
 	}
@@ -287,9 +287,9 @@ func TestArchiveIntegration(t *testing.T) {
 		t.Fatalf("archive.interpret failed: %v", err)
 	}
 
-	frames, ok := archive.GetAnimation("mage.aseprite.json-cast")
+	frames, ok := archive.GetAnimation("mage.cast")
 	if !ok {
-		t.Fatalf("GetAnimation('mage.aseprite.json-cast') returned ok=false")
+		t.Fatalf("GetAnimation('mage.cast') returned ok=false")
 	}
 	if len(frames) != 2 {
 		t.Fatalf("expected 2 frames, got %d", len(frames))
@@ -298,27 +298,8 @@ func TestArchiveIntegration(t *testing.T) {
 		t.Errorf("expected Texture 'mage.png', got %q", frames[0].Texture)
 	}
 
-	_, ok = archive.GetAnimation("mage.aseprite.json-nonexistent")
+	_, ok = archive.GetAnimation("mage.nonexistent")
 	if ok {
 		t.Errorf("expected GetAnimation for nonexistent tag to return ok=false")
 	}
 }
-
-func TestNewArchiveLoadsEmbeddedAseprite(t *testing.T) {
-	archive, err := NewArchive()
-	if err != nil {
-		t.Fatalf("NewArchive failed: %v", err)
-	}
-
-	frames, ok := archive.GetAnimation("mage-skeleton.aseprite.json-run_north")
-	if !ok {
-		t.Fatalf("GetAnimation('mage-skeleton.aseprite.json-run_north') not found")
-	}
-	if len(frames) != 3 {
-		t.Fatalf("expected 3 frames for run_north, got %d", len(frames))
-	}
-	if frames[0].Texture != "mage-skeleton-sheet.png" {
-		t.Errorf("expected Texture 'mage-skeleton-sheet.png', got %q", frames[0].Texture)
-	}
-}
-

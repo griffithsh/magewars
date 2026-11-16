@@ -10,13 +10,15 @@ import (
 	"github.com/griffithsh/magewars/internal/game"
 	"github.com/griffithsh/magewars/internal/graphics"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 type magewars struct {
-	renderer *graphics.Renderer
-	camera   *graphics.Camera
-	w        *ecs.World
-	alpha    float64
+	renderer      *graphics.Renderer
+	camera        *graphics.Camera
+	w             *ecs.World
+	alpha         float64
+	shootCooldown time.Duration
 }
 
 var errExitGame = errors.New("game has completed")
@@ -39,6 +41,20 @@ func (m *magewars) Update() error {
 	ecs.Add(m.w, m.camera.Target, &mi)
 
 	dt := time.Millisecond * 16
+
+	if m.shootCooldown > 0 {
+		m.shootCooldown -= dt
+		if m.shootCooldown < 0 {
+			m.shootCooldown = 0
+		}
+	}
+
+	if inpututil.IsKeyJustPressed(ebiten.KeySpace) && m.shootCooldown <= 0 {
+		m.shootCooldown = 400 * time.Millisecond
+		if _, err := game.SpawnFireball(m.w, m.camera.Target); err != nil {
+			return fmt.Errorf("spawn fireball: %w", err)
+		}
+	}
 
 	if err := m.w.Update(dt); err != nil {
 		return fmt.Errorf("Update ECS Systems: %v", err)
