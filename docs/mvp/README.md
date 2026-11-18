@@ -78,6 +78,7 @@ Multiple builds (no WASM)
   - An animated fireball sprite
   - A tileset
     - tile(s) for grass (walkable)
-    - tile(s) for dirt (walkable)
     - tile(s) for rocks/boulders (impassable)
+- Add a second mage
+- Add a simple CPU-control script for mages
 - ControlSystem (TODO: what is this thing's remit exactly?)

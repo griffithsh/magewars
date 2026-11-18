@@ -50,29 +50,15 @@ func main() {
 	}
 	var e ecs.Entity
 
-	// e = w.CreateEntity()
-	// ecs.Add(w, e, &game.Sprite{Texture: "ground-base-tiles.png", X: 0, Y: 0, W: 128, H: 128})
-	// ecs.Add(w, e, &game.Position{Center: game.Center{X: 0, Y: 0}, Layer: 1, Absolute: false})
-	// // ecs.Add(w, e, &game.Alpha{Value: 0.5})
-	// // ecs.Add(w, e, &game.Scale{X: 3.0, Y: 3.0})
-	// ecs.Add(w, e, &game.Velocity{X: 30.1, Y: 7.567})
-	// ecs.Add(w, e, &game.Force{})
-	// ecs.Add(w, e, &game.Acceleration{})
-	// ecs.Add(w, e, &game.Mass{Value: 1.0})
-
+	// Create a CPU-controlled mage
 	e = w.CreateEntity()
-	ecs.Add(w, e, &game.Position{Center: game.Center{X: 32, Y: 32}, Layer: 10, Absolute: false})
+	ecs.Add(w, e, &game.Position{Center: game.Center{X: 32, Y: 320}, Layer: 10, Absolute: false})
 	ecs.Add(w, e, &game.CharacterState{
 		BaseAnimation: "mage-skeleton",
 		Facing:        game.DirectionSouth,
 		State:         game.StateIdle,
 	})
-	ecs.Add(w, e, &game.Sprite{
-		Texture: "mage-skeleton-sheet.png",
-		W:       64,
-		H:       64,
-	})
-	ecs.Add(w, e, &game.Velocity{X: 0, Y: 0, Z: 0})
+	ecs.Add(w, e, &game.Velocity{})
 	ecs.Add(w, e, &game.GroundFriction{
 		Drag:     1.0,
 		Traction: 1.0,
@@ -86,24 +72,36 @@ func main() {
 	ecs.Add(w, e, &game.Acceleration{})
 	ecs.Add(w, e, &game.Mass{Value: 0.89})
 
-	// ecs.Add(w, e, game.NewCollidablePolygon(
-	// 	[]game.Vector2{
-	// 		{X: 0, Y: -10},
-	// 		{X: -10, Y: 0},
-	// 		{X: 0, Y: 10},
-	// 		{X: 10, Y: 0},
-	// 	}))
 	ecs.Add(w, e, &game.CollidableCircle{
 		Radius: 16,
 	})
+	ecs.Add(w, e, &game.MovementIntent{})
 
-	var mi game.MovementIntent
-	if ebiten.IsKeyPressed(ebiten.KeyArrowUp) {
-		mi.Y = 1.0
-	} else if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
-		mi.Y = -1.0
-	}
-	ecs.Add(w, e, &mi)
+	// Create a player-controlled mage
+	e = w.CreateEntity()
+	ecs.Add(w, e, &game.Position{Center: game.Center{X: 32, Y: 32}, Layer: 10, Absolute: false})
+	ecs.Add(w, e, &game.CharacterState{
+		BaseAnimation: "mage-skeleton",
+		Facing:        game.DirectionSouth,
+		State:         game.StateIdle,
+	})
+	ecs.Add(w, e, &game.Velocity{})
+	ecs.Add(w, e, &game.GroundFriction{
+		Drag:     1.0,
+		Traction: 1.0,
+	})
+	ecs.Add(w, e, &game.MovementStats{
+		MaxForce:           2000.0,
+		BaseResponsiveness: 0.146,
+		MaxSpeed:           111.0,
+	})
+	ecs.Add(w, e, &game.Force{})
+	ecs.Add(w, e, &game.Acceleration{})
+	ecs.Add(w, e, &game.Mass{Value: 0.89})
+
+	ecs.Add(w, e, &game.CollidableCircle{
+		Radius: 16,
+	})
 
 	cam := graphics.NewCamera()
 	cam.Follow(w, e, true)
