@@ -50,6 +50,30 @@ func TestProjectileSystemCollisionHandling(t *testing.T) {
 	if w.Exists(fb) {
 		t.Errorf("expected fireball to be destroyed upon colliding with wall")
 	}
+
+	// 3. Collision between fireball and another character should destroy BOTH
+	enemy := w.CreateEntity()
+	ecs.Add(w, enemy, &CharacterState{Facing: DirectionNorth})
+	fb2 := w.CreateEntity()
+	ecs.Add(w, fb2, &Projectile{Owner: caster})
+
+	event.Publish(bus, &CollisionEvent{
+		A:           fb2,
+		B:           enemy,
+		Normal:      Vector2{X: 0, Y: 1},
+		Penetration: 5.0,
+	})
+
+	if err := projSys.Update(w, 16*time.Millisecond); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if w.Exists(fb2) {
+		t.Errorf("expected fireball to be destroyed upon hitting enemy")
+	}
+	if w.Exists(enemy) {
+		t.Errorf("expected enemy character to be destroyed under one-hit-kill rule")
+	}
 }
 
 func TestCollisionReversionSystemIgnoresProjectiles(t *testing.T) {

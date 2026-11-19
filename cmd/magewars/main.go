@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"time"
 
 	"github.com/griffithsh/magewars/ecs"
 	"github.com/griffithsh/magewars/event"
@@ -30,6 +31,8 @@ func main() {
 	r.DebugCollidables = true
 
 	w := ecs.NewWorld()
+	w.Register(game.NewMageAISystem())
+	w.Register(game.NewCastSystem())
 	w.Register(game.NewCharacterStateSystem(archive))
 	w.Register(game.NewAnimationSystem(archive))
 	w.Register(game.NewSteeringSystem())
@@ -48,63 +51,71 @@ func main() {
 	if err != nil {
 		panic(fmt.Errorf("couldn't load level: %v\n", err))
 	}
-	var e ecs.Entity
-
-	// Create a CPU-controlled mage
-	e = w.CreateEntity()
-	ecs.Add(w, e, &game.Position{Center: game.Center{X: 32, Y: 320}, Layer: 10, Absolute: false})
-	ecs.Add(w, e, &game.CharacterState{
-		BaseAnimation: "mage-skeleton",
-		Facing:        game.DirectionSouth,
-		State:         game.StateIdle,
-	})
-	ecs.Add(w, e, &game.Velocity{})
-	ecs.Add(w, e, &game.GroundFriction{
-		Drag:     1.0,
-		Traction: 1.0,
-	})
-	ecs.Add(w, e, &game.MovementStats{
-		MaxForce:           2000.0,
-		BaseResponsiveness: 0.146,
-		MaxSpeed:           111.0,
-	})
-	ecs.Add(w, e, &game.Force{})
-	ecs.Add(w, e, &game.Acceleration{})
-	ecs.Add(w, e, &game.Mass{Value: 0.89})
-
-	ecs.Add(w, e, &game.CollidableCircle{
-		Radius: 16,
-	})
-	ecs.Add(w, e, &game.MovementIntent{})
 
 	// Create a player-controlled mage
-	e = w.CreateEntity()
-	ecs.Add(w, e, &game.Position{Center: game.Center{X: 32, Y: 32}, Layer: 10, Absolute: false})
-	ecs.Add(w, e, &game.CharacterState{
+	player := w.CreateEntity()
+	ecs.Add(w, player, &game.Position{Center: game.Center{X: 32, Y: 32}, Layer: 10, Absolute: false})
+	ecs.Add(w, player, &game.CharacterState{
 		BaseAnimation: "mage-skeleton",
 		Facing:        game.DirectionSouth,
 		State:         game.StateIdle,
 	})
-	ecs.Add(w, e, &game.Velocity{})
-	ecs.Add(w, e, &game.GroundFriction{
+	ecs.Add(w, player, &game.Velocity{})
+	ecs.Add(w, player, &game.GroundFriction{
 		Drag:     1.0,
 		Traction: 1.0,
 	})
-	ecs.Add(w, e, &game.MovementStats{
+	ecs.Add(w, player, &game.MovementStats{
 		MaxForce:           2000.0,
 		BaseResponsiveness: 0.146,
 		MaxSpeed:           111.0,
 	})
-	ecs.Add(w, e, &game.Force{})
-	ecs.Add(w, e, &game.Acceleration{})
-	ecs.Add(w, e, &game.Mass{Value: 0.89})
-
-	ecs.Add(w, e, &game.CollidableCircle{
+	ecs.Add(w, player, &game.Force{})
+	ecs.Add(w, player, &game.Acceleration{})
+	ecs.Add(w, player, &game.Mass{Value: 0.89})
+	ecs.Add(w, player, &game.CollidableCircle{
 		Radius: 16,
+	})
+	ecs.Add(w, player, &game.CastCooldown{
+		Duration: 400 * time.Millisecond,
+	})
+
+	// Create a CPU-controlled mage
+	cpu := w.CreateEntity()
+	ecs.Add(w, cpu, &game.Position{Center: game.Center{X: 32, Y: 320}, Layer: 10, Absolute: false})
+	ecs.Add(w, cpu, &game.CharacterState{
+		BaseAnimation: "mage-skeleton",
+		Facing:        game.DirectionSouth,
+		State:         game.StateIdle,
+	})
+	ecs.Add(w, cpu, &game.Velocity{})
+	ecs.Add(w, cpu, &game.GroundFriction{
+		Drag:     1.0,
+		Traction: 1.0,
+	})
+	ecs.Add(w, cpu, &game.MovementStats{
+		MaxForce:           2000.0,
+		BaseResponsiveness: 0.146,
+		MaxSpeed:           111.0,
+	})
+	ecs.Add(w, cpu, &game.Force{})
+	ecs.Add(w, cpu, &game.Acceleration{})
+	ecs.Add(w, cpu, &game.Mass{Value: 0.89})
+	ecs.Add(w, cpu, &game.CollidableCircle{
+		Radius: 16,
+	})
+	ecs.Add(w, cpu, &game.CastCooldown{
+		Duration: 600 * time.Millisecond,
+	})
+	ecs.Add(w, cpu, &game.SimpleMageAI{
+		Target:         player,
+		MinRange:       90,
+		MaxRange:       240,
+		AlignTolerance: 20,
 	})
 
 	cam := graphics.NewCamera()
-	cam.Follow(w, e, true)
+	cam.Follow(w, player, true)
 	cam.SetBoundsFromLevel(level.PixelWidth(), level.PixelHeight())
 
 	magewars := &magewars{

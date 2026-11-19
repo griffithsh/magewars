@@ -79,6 +79,6 @@ Multiple builds (no WASM)
   - A tileset
     - tile(s) for grass (walkable)
     - tile(s) for rocks/boulders (impassable)
-- Add a second mage
-- Add a simple CPU-control script for mages
-- ControlSystem (TODO: what is this thing's remit exactly?)
+- Add a second mage ✅
+- Add a simple CPU-control script for mages ✅
+- ControlSystem / Intent Architecture ✅ (Decouples intent producers like player keyboard, CPU AI script, and network packets from execution systems like SteeringSystem and CastSystem)

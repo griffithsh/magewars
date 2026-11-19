@@ -32,17 +32,24 @@ func NewProjectileSystem(bus *event.Bus) *ProjectileSystem {
 	return &sys
 }
 
-// Update processes pending collision events and destroys projectiles on impact.
+// Update processes pending collision events and destroys projectiles on impact,
+// and destroys any character entities struck under one-hit-kill rules.
 func (s *ProjectileSystem) Update(w *ecs.World, t time.Duration) error {
 	for _, evt := range s.events {
 		if projA := ecs.Get[Projectile](w, evt.A); projA != nil {
 			if evt.B != projA.Owner {
+				if cs := ecs.Get[CharacterState](w, evt.B); cs != nil {
+					w.DestroyEntity(evt.B)
+				}
 				w.DestroyEntity(evt.A)
 			}
 		}
 
 		if projB := ecs.Get[Projectile](w, evt.B); projB != nil {
 			if evt.A != projB.Owner {
+				if cs := ecs.Get[CharacterState](w, evt.A); cs != nil {
+					w.DestroyEntity(evt.A)
+				}
 				w.DestroyEntity(evt.B)
 			}
 		}
