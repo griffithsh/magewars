@@ -52,9 +52,13 @@ func main() {
 		panic(fmt.Errorf("couldn't load level: %v\n", err))
 	}
 
+	if len(level.Spawns) < 2 {
+		panic(fmt.Sprintf("not enough unoccupied spawn points in level %q: need 2, have %d", level.Name, len(level.Spawns)))
+	}
+
 	// Create a player-controlled mage
 	player := w.CreateEntity()
-	ecs.Add(w, player, &game.Position{Center: game.Center{X: 32, Y: 32}, Layer: 10, Absolute: false})
+	ecs.Add(w, player, &game.Position{Center: game.Center{X: level.Spawns[0].X, Y: level.Spawns[0].Y}, Layer: 10, Absolute: false})
 	ecs.Add(w, player, &game.CharacterState{
 		BaseAnimation: "mage-skeleton",
 		Facing:        game.DirectionSouth,
@@ -82,7 +86,7 @@ func main() {
 
 	// Create a CPU-controlled mage
 	cpu := w.CreateEntity()
-	ecs.Add(w, cpu, &game.Position{Center: game.Center{X: 32, Y: 320}, Layer: 10, Absolute: false})
+	ecs.Add(w, cpu, &game.Position{Center: game.Center{X: level.Spawns[1].X, Y: level.Spawns[1].Y}, Layer: 10, Absolute: false})
 	ecs.Add(w, cpu, &game.CharacterState{
 		BaseAnimation: "mage-skeleton",
 		Facing:        game.DirectionSouth,

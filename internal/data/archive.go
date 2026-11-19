@@ -344,6 +344,18 @@ func (a *Archive) GetLevel(name string) (val *game.Level, ok bool) {
 		}
 	}
 
+	var spawns []game.Vector2
+	for _, og := range m.ObjectGroups {
+		if og.Name == "Spawns" {
+			for _, obj := range og.Objects {
+				spawns = append(spawns, game.Vector2{
+					X: obj.X,
+					Y: obj.Y,
+				})
+			}
+		}
+	}
+
 	level := game.Level{
 		Name:          name,
 		TileWidth:     m.TileWidth,
@@ -352,6 +364,7 @@ func (a *Archive) GetLevel(name string) (val *game.Level, ok bool) {
 		HeightInTiles: m.Height,
 		Tiles:         tiles,
 		Tileset:       tilesets,
+		Spawns:        spawns,
 	}
 
 	a.levels[name] = &level

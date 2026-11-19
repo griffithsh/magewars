@@ -40,6 +40,9 @@ type Level struct {
 
 	// Tileset is a flattened map of the recipes to create Tiles.
 	Tileset map[GID]Tile
+
+	// Spawns holds world-space spawn points extracted from the "Spawns" objectgroup layer.
+	Spawns []Vector2
 }
 
 // PixelWidth returns the total width of the level in pixels.

@@ -16,8 +16,9 @@ type tiledMap struct {
 	TileHeight int                     `xml:"tileheight,attr"`
 	Width      int                     `xml:"width,attr"`  // Map width in tiles
 	Height     int                     `xml:"height,attr"` // Map height in tiles
-	Tilesets   []tiledTilesetReference `xml:"tileset"`
-	Layers     []tiledLayer            `xml:"layer"` // <layer> elements
+	Tilesets     []tiledTilesetReference `xml:"tileset"`
+	Layers       []tiledLayer            `xml:"layer"` // <layer> elements
+	ObjectGroups []tiledObjectGroup      `xml:"objectgroup"`
 }
 
 type tiledTilesetReference struct {
@@ -59,15 +60,18 @@ type tiledTile struct {
 }
 
 type tiledObjectGroup struct {
+	ID      int           `xml:"id,attr"`
+	Name    string        `xml:"name,attr"`
 	Objects []tiledObject `xml:"object"`
 }
 
 type tiledObject struct {
 	ID      int          `xml:"id,attr"`
+	Name    string       `xml:"name,attr"`
 	Class   string       `xml:"type,attr"`
+	X       float64      `xml:"x,attr"`
+	Y       float64      `xml:"y,attr"`
 	Polygon tiledPolygon `xml:"polygon"`
-	// X       float64      `xml:"x,attr"`
-	// Y       float64      `xml:"y,attr"`
 }
 
 type tiledPolygon struct {
