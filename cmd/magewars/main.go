@@ -30,8 +30,15 @@ func main() {
 	r.BackgroundColor = color.NRGBA{247, 222, 190, 0xff}
 	r.DebugCollidables = true
 
+	// Load up the initial arena
+	level, ok := archive.GetLevel("arena")
+	if !ok {
+		panic(fmt.Errorf("level \"arena\" was not available"))
+	}
+	navGrid := game.NewNavGrid(level)
+
 	w := ecs.NewWorld()
-	w.Register(game.NewMageAISystem())
+	w.Register(game.NewMageAISystem(navGrid))
 	w.Register(game.NewCastSystem())
 	w.Register(game.NewCharacterStateSystem(archive))
 	w.Register(game.NewAnimationSystem(archive))
@@ -42,11 +49,6 @@ func main() {
 	w.Register(game.NewCollisionReversionSystem(bus))
 	w.Register(ecs.NewExpirySystem())
 
-	// Load up the initial arena
-	level, ok := archive.GetLevel("arena")
-	if !ok {
-		panic(fmt.Errorf("level \"arena\" was not available"))
-	}
 	_, err = game.LoadLevel(level, w)
 	if err != nil {
 		panic(fmt.Errorf("couldn't load level: %v\n", err))

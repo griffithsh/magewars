@@ -198,3 +198,92 @@ func TestMageAISystem_TargetDestroyedIdles(t *testing.T) {
 		t.Fatalf("expected cast intent inactive, got %+v", ci)
 	}
 }
+
+func TestMageAISystem_NavGrid_NavigatesAroundObstacle(t *testing.T) {
+	// 5x5 grid with 64x64 tiles
+	grid := game.NewCustomNavGrid(5, 5, 64, 64)
+	// Block middle column from y=1 to y=3
+	grid.SetSolid(2, 1, true)
+	grid.SetSolid(2, 2, true)
+	grid.SetSolid(2, 3, true)
+
+	w := ecs.NewWorld()
+	sys := game.NewMageAISystem(grid)
+
+	// Target at (3, 2)
+	target := w.CreateEntity()
+	targetPos := grid.TileToWorld(3, 2)
+	ecs.Add(w, target, &game.Position{Center: game.Center{X: targetPos.X, Y: targetPos.Y}})
+
+	// AI at (1, 2). Distance is 128px (within combat range 90..240, horizontally aligned).
+	// Without NavGrid, it would stand still and shoot fireballs into the wall.
+	// With NavGrid, line of sight is blocked by the wall at (2, 2), so it must NOT shoot,
+	// and must move around the wall instead.
+	ai := w.CreateEntity()
+	aiPos := grid.TileToWorld(1, 2)
+	ecs.Add(w, ai, &game.Position{Center: game.Center{X: aiPos.X, Y: aiPos.Y}})
+	ecs.Add(w, ai, &game.CharacterState{Facing: game.DirectionEast})
+	ecs.Add(w, ai, &game.SimpleMageAI{
+		Target:         target,
+		MinRange:       90,
+		MaxRange:       240,
+		AlignTolerance: 20,
+	})
+
+	if err := sys.Update(w, 16*time.Millisecond); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	ci := ecs.Get[game.CastIntent](w, ai)
+	if ci != nil && ci.Active {
+		t.Fatalf("expected cast intent inactive because wall blocks line of sight, got active")
+	}
+
+	mi := ecs.Get[game.MovementIntent](w, ai)
+	if mi == nil || (mi.X == 0 && mi.Y == 0) {
+		t.Fatalf("expected bot to move to navigate around obstacle, got zero movement intent: %+v", mi)
+	}
+	// Direct move into wall would be mi.X > 0 and mi.Y == 0.
+	// Path around wall must move vertically (Y != 0) towards y=0 or y=4.
+	if mi.Y == 0 {
+		t.Fatalf("expected bot to steer vertically around the wall (Y != 0), got mi: %+v", mi)
+	}
+}
+
+func TestMageAISystem_NavGrid_SteersAroundObstacleWhenFar(t *testing.T) {
+	grid := game.NewCustomNavGrid(5, 5, 64, 64)
+	// Block wall at (2, 2) and (2, 3)
+	grid.SetSolid(2, 2, true)
+	grid.SetSolid(2, 3, true)
+
+	w := ecs.NewWorld()
+	sys := game.NewMageAISystem(grid)
+
+	target := w.CreateEntity()
+	targetPos := grid.TileToWorld(4, 2)
+	ecs.Add(w, target, &game.Position{Center: game.Center{X: targetPos.X, Y: targetPos.Y}})
+
+	ai := w.CreateEntity()
+	aiPos := grid.TileToWorld(1, 2)
+	ecs.Add(w, ai, &game.Position{Center: game.Center{X: aiPos.X, Y: aiPos.Y}})
+	ecs.Add(w, ai, &game.SimpleMageAI{
+		Target:   target,
+		MinRange: 90,
+		MaxRange: 150, // Far away: dist ~ 192 > maxRange
+	})
+
+	if err := sys.Update(w, 16*time.Millisecond); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	mi := ecs.Get[game.MovementIntent](w, ai)
+	if mi == nil || (mi.X == 0 && mi.Y == 0) {
+		t.Fatalf("expected non-zero movement intent, got %+v", mi)
+	}
+	// Direct move without pathfinding is (1.0, 0.0), walking straight into the obstacle at (2, 2).
+	// With NavGrid, waypoint directs around obstacle (Y < 0 towards row 1 or row 0).
+	if mi.Y >= 0 {
+		t.Fatalf("expected bot to steer northward around the obstacle (mi.Y < 0), got %+v", mi)
+	}
+}
+
