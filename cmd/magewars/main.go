@@ -73,12 +73,12 @@ func main() {
 	})
 	ecs.Add(w, player, &game.MovementStats{
 		MaxForce:           2000.0,
-		BaseResponsiveness: 0.146,
-		MaxSpeed:           111.0,
+		BaseResponsiveness: 0.147,
+		MaxSpeed:           200.0,
 	})
 	ecs.Add(w, player, &game.Force{})
 	ecs.Add(w, player, &game.Acceleration{})
-	ecs.Add(w, player, &game.Mass{Value: 0.89})
+	ecs.Add(w, player, &game.Mass{Value: 0.63})
 	ecs.Add(w, player, &game.CollidableCircle{
 		Radius: 16,
 	})
@@ -101,12 +101,12 @@ func main() {
 	})
 	ecs.Add(w, cpu, &game.MovementStats{
 		MaxForce:           2000.0,
-		BaseResponsiveness: 0.146,
-		MaxSpeed:           111.0,
+		BaseResponsiveness: 0.147,
+		MaxSpeed:           200.0,
 	})
 	ecs.Add(w, cpu, &game.Force{})
 	ecs.Add(w, cpu, &game.Acceleration{})
-	ecs.Add(w, cpu, &game.Mass{Value: 0.89})
+	ecs.Add(w, cpu, &game.Mass{Value: 0.93})
 	ecs.Add(w, cpu, &game.CollidableCircle{
 		Radius: 16,
 	})
