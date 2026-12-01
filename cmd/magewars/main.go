@@ -28,7 +28,7 @@ func main() {
 	bus := event.NewBus()
 	r := graphics.NewRenderer(archive)
 	r.BackgroundColor = color.NRGBA{247, 222, 190, 0xff}
-	r.DebugCollidables = true
+	// r.DebugCollidables = true
 
 	// Load up the initial arena
 	level, ok := archive.GetLevel("arena")

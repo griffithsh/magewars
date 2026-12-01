@@ -27,6 +27,17 @@ type Camera struct {
 	Offset      game.Vector2 // Offset relative to the target's center
 	Bounds      CameraBounds // Optional bounds clamping
 
+	// Dynamic zoom configuration. When DynamicZoom is enabled, Zoom smoothly
+	// interpolates between MinZoom (when all opponent mages are at or beyond
+	// ZoomFarDistance) and MaxZoom (when the closest opponent mage is at or
+	// within ZoomNearDistance).
+	DynamicZoom      bool
+	MinZoom          float64
+	MaxZoom          float64
+	ZoomNearDistance float64
+	ZoomFarDistance  float64
+	ZoomSpeed        float64 // > 0 for smooth zoom, <= 0 for instant snap
+
 	// ScreenWidth and ScreenHeight are the current screen dimensions in
 	// pixels. They must be kept up to date by the game loop so that bounds
 	// clamping can account for the viewport size.
@@ -36,8 +47,14 @@ type Camera struct {
 // NewCamera creates a new Camera with sensible defaults.
 func NewCamera() *Camera {
 	return &Camera{
-		Zoom:        2.0,
-		FollowSpeed: 6.0,
+		Zoom:             1.0,
+		FollowSpeed:      6.0,
+		DynamicZoom:      true,
+		MinZoom:          1.0,
+		MaxZoom:          3.0,
+		ZoomNearDistance: 80.0,
+		ZoomFarDistance:  500.0,
+		ZoomSpeed:        4.0,
 	}
 }
 
@@ -99,9 +116,73 @@ func (c *Camera) Update(w *ecs.World, dt time.Duration) {
 		c.Y += (desiredY - c.Y) * factor
 	}
 
+	if c.DynamicZoom {
+		c.updateZoom(w, targetPos.Center, delta)
+	}
+
 	if c.Bounds.Enabled {
 		c.clampToBounds()
 	}
+}
+
+func (c *Camera) updateZoom(w *ecs.World, targetCenter game.Center, delta float64) {
+	targetZoom := c.desiredZoom(w, targetCenter)
+
+	if c.ZoomSpeed <= 0 {
+		c.Zoom = targetZoom
+		return
+	}
+
+	factor := 1.0 - math.Exp(-c.ZoomSpeed*delta)
+	c.Zoom += (targetZoom - c.Zoom) * factor
+}
+
+func (c *Camera) desiredZoom(w *ecs.World, targetCenter game.Center) float64 {
+	minDist, found := c.closestOpponentDistance(w, targetCenter)
+	if !found {
+		return c.MinZoom
+	}
+
+	var t float64
+	if c.ZoomFarDistance <= c.ZoomNearDistance {
+		if minDist <= c.ZoomNearDistance {
+			t = 1.0
+		}
+	} else {
+		t = (c.ZoomFarDistance - minDist) / (c.ZoomFarDistance - c.ZoomNearDistance)
+		if t < 0 {
+			t = 0
+		} else if t > 1 {
+			t = 1
+		}
+	}
+
+	// Smoothstep for a gradual start and finish to the zoom transition.
+	smooth := t * t * (3.0 - 2.0*t)
+	return c.MinZoom + (c.MaxZoom-c.MinZoom)*smooth
+}
+
+func (c *Camera) closestOpponentDistance(w *ecs.World, targetCenter game.Center) (float64, bool) {
+	mages := w.Query(ecs.Ty[game.CharacterState](), ecs.Ty[game.Position]())
+	minDist := math.Inf(1)
+	found := false
+
+	for _, e := range mages {
+		if e == c.Target {
+			continue
+		}
+		pos := ecs.Get[game.Position](w, e)
+		if pos == nil {
+			continue
+		}
+		dist := math.Hypot(pos.Center.X-targetCenter.X, pos.Center.Y-targetCenter.Y)
+		if dist < minDist {
+			minDist = dist
+			found = true
+		}
+	}
+
+	return minDist, found
 }
 
 func (c *Camera) clampToBounds() {
