@@ -54,7 +54,7 @@ func NewCamera() *Camera {
 		MaxZoom:          3.0,
 		ZoomNearDistance: 80.0,
 		ZoomFarDistance:  500.0,
-		ZoomSpeed:        4.0,
+		ZoomSpeed:        2.0,
 	}
 }
 

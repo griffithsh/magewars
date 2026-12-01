@@ -69,8 +69,8 @@ type entity struct {
 	alpha  *game.Alpha
 }
 
-// drawImageOptions creates an new ebiten.DrawImageOptions for this entity.
-func (e entity) drawImageOptions(x, y, w, h, xOff, yOff float64) *ebiten.DrawImageOptions {
+// drawImageOptions creates a new ebiten.DrawImageOptions for this entity.
+func (e entity) drawImageOptions(x, y, w, h, zoom, xOff, yOff float64) *ebiten.DrawImageOptions {
 	op := ebiten.DrawImageOptions{}
 
 	// ebiten uses top-left corner coordinates, so we need to translate
@@ -103,8 +103,8 @@ func (e entity) drawImageOptions(x, y, w, h, xOff, yOff float64) *ebiten.DrawIma
 	}
 
 	if !e.p.Absolute {
-		// We need to correct for the dimensions of the screen, or the
-		// focus will appear in the top-left corner of the screen.
+		// Apply world zoom around the camera focus, then center on screen.
+		op.GeoM.Scale(zoom, zoom)
 		op.GeoM.Translate(w/2, h/2)
 	}
 	return &op
@@ -234,15 +234,14 @@ func (r *Renderer) picForTexture(filename string) (*ebiten.Image, error) {
 }
 
 // ensureCanvases makes sure the canvases used for offscreen rendering each
-// frame are the correct size based on the current screen dimensions and zoom.
-// FIXME: this would work better with some sort of event subscription model I think?
-func (r *Renderer) ensureCanvases(w, h, zoom float64) {
+// frame are the correct size based on the current screen dimensions.
+func (r *Renderer) ensureCanvases(w, h float64) {
 	b := r.worldCanvas.Bounds()
 	// Have bounds changed?
-	if b.Max.X-b.Min.X != int(w/zoom) || b.Max.Y-b.Min.Y != int(h/zoom) {
-		r.worldCanvas = ebiten.NewImage(int(w/zoom), int(h/zoom))
+	if b.Max.X-b.Min.X != int(w) || b.Max.Y-b.Min.Y != int(h) {
+		r.worldCanvas = ebiten.NewImage(int(w), int(h))
 
-		// NB: Absolute elements are not zoomed by z, which is the world zoom here.
+		// NB: Absolute elements are not zoomed by the world zoom.
 		r.absoluteCanvas = ebiten.NewImage(int(w), int(h))
 	}
 }
@@ -289,7 +288,7 @@ func (r *Renderer) renderRepeatedEntity(e entity, img *ebiten.Image, target *ebi
 			offX := float64(x*tileW) - float64(e.repeat.W)/2 + float64(tileW)/2
 			offY := float64(y*tileH) - float64(e.repeat.H)/2 + float64(tileH)/2
 
-			op := e.drawImageOptions(focusX, focusY, screenW/zoom, screenH/zoom, offX, offY)
+			op := e.drawImageOptions(focusX, focusY, screenW, screenH, zoom, offX, offY)
 			target.DrawImage(img, op)
 		}
 	}
@@ -327,7 +326,7 @@ func (r *Renderer) renderEntity(e entity, focusX, focusY, zoom, screenW, screenH
 
 				offX, offY := float64(x), float64(y)
 
-				op := e.drawImageOptions(focusX, focusY, screenW/zoom, screenH/zoom, offX, offY)
+				op := e.drawImageOptions(focusX, focusY, screenW, screenH, zoom, offX, offY)
 				if e.tint != nil {
 					op.ColorScale.Scale(float32(e.tint.R)/255, float32(e.tint.G)/255, float32(e.tint.B)/255, 1)
 				}
@@ -338,7 +337,7 @@ func (r *Renderer) renderEntity(e entity, focusX, focusY, zoom, screenW, screenH
 		return nil
 	}
 
-	op := e.drawImageOptions(focusX, focusY, screenW/zoom, screenH/zoom, 0, 0)
+	op := e.drawImageOptions(focusX, focusY, screenW, screenH, zoom, 0, 0)
 	if e.tint != nil {
 		op.ColorScale.Scale(float32(e.tint.R)/255, float32(e.tint.G)/255, float32(e.tint.B)/255, 1)
 	}
@@ -351,7 +350,7 @@ func (r *Renderer) renderEntity(e entity, focusX, focusY, zoom, screenW, screenH
 // world we are focused, as well as how zoomed in we are.
 func (r *Renderer) Render(w *ecs.World, screen *ebiten.Image, focusX, focusY, zoom float64) error {
 	screenW, screenH := float64(screen.Bounds().Dx()), float64(screen.Bounds().Dy())
-	r.ensureCanvases(screenW, screenH, zoom)
+	r.ensureCanvases(screenW, screenH)
 
 	entities := r.getEntities(w)
 
@@ -368,7 +367,6 @@ func (r *Renderer) Render(w *ecs.World, screen *ebiten.Image, focusX, focusY, zo
 	screen.Clear()
 
 	op := ebiten.DrawImageOptions{}
-	op.GeoM.Scale(zoom, zoom)
 	screen.DrawImage(r.worldCanvas, &op)
 
 	if r.DebugCollidables {
