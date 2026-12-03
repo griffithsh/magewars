@@ -10,13 +10,19 @@ import (
 	"github.com/griffithsh/magewars/internal/game"
 	"github.com/griffithsh/magewars/internal/graphics"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/audio"
 )
 
+const bgmFadeDuration = 800 * time.Millisecond
+
 type magewars struct {
-	renderer *graphics.Renderer
-	camera   *graphics.Camera
-	w        *ecs.World
-	alpha    float64
+	renderer    *graphics.Renderer
+	camera      *graphics.Camera
+	w           *ecs.World
+	alpha       float64
+	bgmPlayer   *audio.Player
+	fadingOut   bool
+	fadeElapsed time.Duration
 }
 
 var errExitGame = errors.New("game has completed")
@@ -56,6 +62,17 @@ func (m *magewars) Update() error {
 	m.camera.ScreenHeight = float64(sh)
 
 	m.camera.Update(m.w, dt)
+
+	if m.fadingOut && m.bgmPlayer != nil {
+		m.fadeElapsed += dt
+		t := min(1.0, m.fadeElapsed.Seconds()/bgmFadeDuration.Seconds())
+		m.bgmPlayer.SetVolume(0.5 * (1.0 - t))
+		if t >= 1.0 {
+			m.bgmPlayer.Pause()
+			m.fadingOut = false
+		}
+	}
+
 	m.alpha += 0.01
 	if m.alpha > 1.0 {
 		m.alpha = 0.0

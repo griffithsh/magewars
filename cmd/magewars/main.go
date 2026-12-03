@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"image/color"
+	"io"
 	"os"
 	"time"
 
@@ -12,6 +14,8 @@ import (
 	"github.com/griffithsh/magewars/internal/game"
 	"github.com/griffithsh/magewars/internal/graphics"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/audio"
+	"github.com/hajimehoshi/ebiten/v2/audio/mp3"
 )
 
 func main() {
@@ -124,12 +128,30 @@ func main() {
 	cam.Follow(w, player, true)
 	cam.SetBoundsFromLevel(level.PixelWidth(), level.PixelHeight())
 
+	const sampleRate = 44100
+	audioCtx := audio.NewContext(sampleRate)
+	bgmPlayer := newMP3Player(audioCtx, sampleRate, archive, "take-a-chance.mp3/Take a Chance.mp3", true)
+	hitPlayer := newMP3Player(audioCtx, sampleRate, archive, "danse-macabre-big-hit-1.mp3/Danse Macabre - Big Hit 1.mp3", false)
+
 	magewars := &magewars{
-		renderer: r,
-		camera:   cam,
-		w:        w,
-		alpha:    0.0,
+		renderer:  r,
+		camera:    cam,
+		w:         w,
+		alpha:     0.0,
+		bgmPlayer: bgmPlayer,
 	}
+
+	hitPlayed := false
+	event.Subscribe(bus, func(evt *game.CharacterKilledEvent) {
+		magewars.fadingOut = true
+		if !hitPlayed {
+			hitPlayer.Play()
+			hitPlayed = true
+		}
+	})
+
+	bgmPlayer.Play()
+
 	ebiten.SetWindowSize(1680, 1050)
 	if err := ebiten.RunGame(magewars); err != nil {
 		if err == errExitGame {
@@ -138,4 +160,25 @@ func main() {
 		}
 		panic(err)
 	}
+}
+
+func newMP3Player(audioCtx *audio.Context, sampleRate int, archive *data.Archive, name string, loop bool) *audio.Player {
+	mp3Data, ok := archive.GetMP3(name)
+	if !ok {
+		panic(fmt.Errorf("soundtrack %q was not available", name))
+	}
+	stream, err := mp3.DecodeWithSampleRate(sampleRate, bytes.NewReader(mp3Data))
+	if err != nil {
+		panic(fmt.Errorf("decode soundtrack %q: %v", name, err))
+	}
+	var src io.Reader = stream
+	if loop {
+		src = audio.NewInfiniteLoop(stream, stream.Length())
+	}
+	player, err := audioCtx.NewPlayer(src)
+	if err != nil {
+		panic(fmt.Errorf("create audio player for %q: %v", name, err))
+	}
+	player.SetVolume(0.5)
+	return player
 }

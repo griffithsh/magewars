@@ -7,6 +7,13 @@ import (
 	"github.com/griffithsh/magewars/event"
 )
 
+// CharacterKilledEvent is published when a character entity is killed by a
+// projectile.
+type CharacterKilledEvent struct {
+	Entity ecs.Entity
+	Killer ecs.Entity
+}
+
 // ProjectileSystem listens for CollisionEvents and destroys projectiles that
 // impact solid entities, while ignoring collisions between a projectile and its owner.
 type ProjectileSystem struct {
@@ -36,25 +43,25 @@ func NewProjectileSystem(bus *event.Bus) *ProjectileSystem {
 // and destroys any character entities struck under one-hit-kill rules.
 func (s *ProjectileSystem) Update(w *ecs.World, t time.Duration) error {
 	for _, evt := range s.events {
-		if projA := ecs.Get[Projectile](w, evt.A); projA != nil {
-			if evt.B != projA.Owner {
-				if cs := ecs.Get[CharacterState](w, evt.B); cs != nil {
-					w.DestroyEntity(evt.B)
-				}
-				w.DestroyEntity(evt.A)
-			}
-		}
-
-		if projB := ecs.Get[Projectile](w, evt.B); projB != nil {
-			if evt.A != projB.Owner {
-				if cs := ecs.Get[CharacterState](w, evt.A); cs != nil {
-					w.DestroyEntity(evt.A)
-				}
-				w.DestroyEntity(evt.B)
-			}
-		}
+		s.resolveHit(w, evt.A, evt.B)
+		s.resolveHit(w, evt.B, evt.A)
 	}
 
 	s.events = s.events[:0]
 	return nil
+}
+
+func (s *ProjectileSystem) resolveHit(w *ecs.World, projEntity, targetEntity ecs.Entity) {
+	proj := ecs.Get[Projectile](w, projEntity)
+	if proj == nil || targetEntity == proj.Owner {
+		return
+	}
+	if cs := ecs.Get[CharacterState](w, targetEntity); cs != nil && w.Exists(targetEntity) {
+		w.DestroyEntity(targetEntity)
+		event.Publish(s.bus, &CharacterKilledEvent{
+			Entity: targetEntity,
+			Killer: proj.Owner,
+		})
+	}
+	w.DestroyEntity(projEntity)
 }

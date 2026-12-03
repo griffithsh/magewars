@@ -74,7 +74,7 @@ Multiple builds (no WASM)
     - potentially only need hierarchy/dependancy stuff
 - CameraSystem ✅
 - Artwork
-  - A finished mage sprite 🔷
+  - A finished ~~mage~~ skeleton sprite ✅
   - An animated fireball sprite ✅
   - A tileset ✅
     - tile(s) for grass (walkable)
@@ -82,7 +82,7 @@ Multiple builds (no WASM)
 - Add a second mage ✅
 - Add a simple CPU-control script for mages ✅
 - ControlSystem / Intent Architecture ✅ (Decouples intent producers like player keyboard, CPU AI script, and network packets from execution systems like SteeringSystem and CastSystem)
-- Music track for intense battle atmosphere 🔷
+- Music track for intense battle atmosphere ✅
   - source a track (incompetech?)
   - wire in a music player
 - Fireball "whoosh" SFX 🔷
