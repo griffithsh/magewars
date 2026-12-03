@@ -4,7 +4,14 @@ import (
 	"time"
 
 	"github.com/griffithsh/magewars/ecs"
+	"github.com/griffithsh/magewars/event"
 )
+
+// FireballCastEvent is published when an entity casts a fireball.
+type FireballCastEvent struct {
+	Caster   ecs.Entity
+	Fireball ecs.Entity
+}
 
 // CastIntent indicates that the entity wants to cast a spell.
 type CastIntent struct {
@@ -19,11 +26,13 @@ type CastCooldown struct {
 }
 
 // CastSystem ticks cooldowns and executes spellcasting for entities with an active CastIntent.
-type CastSystem struct{}
+type CastSystem struct {
+	bus *event.Bus
+}
 
 // NewCastSystem creates a new CastSystem.
-func NewCastSystem() *CastSystem {
-	return &CastSystem{}
+func NewCastSystem(bus *event.Bus) *CastSystem {
+	return &CastSystem{bus: bus}
 }
 
 // Update decrements CastCooldown and spawns spells when CastIntent is active and cooldown is ready.
@@ -41,8 +50,14 @@ func (s *CastSystem) Update(w *ecs.World, dt time.Duration) error {
 
 		intent := ecs.Get[CastIntent](w, e)
 		if intent != nil && intent.Active && cd.Remaining <= 0 {
-			if _, err := SpawnFireball(w, e); err == nil {
+			if fb, err := SpawnFireball(w, e); err == nil {
 				cd.Remaining = cd.Duration
+				if s.bus != nil {
+					event.Publish(s.bus, &FireballCastEvent{
+						Caster:   e,
+						Fireball: fb,
+					})
+				}
 			}
 		}
 	}

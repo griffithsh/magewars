@@ -85,6 +85,6 @@ Multiple builds (no WASM)
 - Music track for intense battle atmosphere ✅
   - source a track (incompetech?)
   - wire in a music player
-- Fireball "whoosh" SFX 🔷
+- Fireball "whoosh" SFX ✅
   - Source a sound effect
   - wire in a sound effects player

@@ -26,6 +26,7 @@ type Archive struct {
 	animations    map[string][]game.Frame // FIXME: why not a pointer here?
 	levels        map[string]*game.Level
 	mp3s          map[string][]byte
+	wavs          map[string][]byte
 	tiledMaps     map[string]*tiledMap
 	tiledTilesets map[string]*tiledTileset
 }
@@ -37,6 +38,7 @@ func NewArchive() (*Archive, error) {
 		animations:    map[string][]game.Frame{},
 		levels:        map[string]*game.Level{},
 		mp3s:          map[string][]byte{},
+		wavs:          map[string][]byte{},
 		tiledMaps:     map[string]*tiledMap{},
 		tiledTilesets: map[string]*tiledTileset{},
 	}
@@ -172,6 +174,12 @@ func (a *Archive) interpret(filename string, r io.Reader) error {
 			return fmt.Errorf("read mp3 %s: %v", filename, err)
 		}
 		a.mp3s[filename] = b
+	case ".wav":
+		b, err := io.ReadAll(r)
+		if err != nil {
+			return fmt.Errorf("read wav %s: %v", filename, err)
+		}
+		a.wavs[filename] = b
 	case ".gitkeep":
 		// ignored
 	default:
@@ -196,6 +204,12 @@ func (a *Archive) GetAnimation(name string) (val []game.Frame, ok bool) {
 // GetMP3 returns raw MP3 bytes that have been loaded into the archive.
 func (a *Archive) GetMP3(name string) (val []byte, ok bool) {
 	val, ok = a.mp3s[name]
+	return val, ok
+}
+
+// GetWAV returns raw WAV bytes that have been loaded into the archive.
+func (a *Archive) GetWAV(name string) (val []byte, ok bool) {
+	val, ok = a.wavs[name]
 	return val, ok
 }
 

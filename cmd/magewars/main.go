@@ -16,6 +16,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/audio"
 	"github.com/hajimehoshi/ebiten/v2/audio/mp3"
+	"github.com/hajimehoshi/ebiten/v2/audio/wav"
 )
 
 func main() {
@@ -43,7 +44,7 @@ func main() {
 
 	w := ecs.NewWorld()
 	w.Register(game.NewMageAISystem(navGrid))
-	w.Register(game.NewCastSystem())
+	w.Register(game.NewCastSystem(bus))
 	w.Register(game.NewCharacterStateSystem(archive))
 	w.Register(game.NewAnimationSystem(archive))
 	w.Register(game.NewSteeringSystem())
@@ -132,6 +133,7 @@ func main() {
 	audioCtx := audio.NewContext(sampleRate)
 	bgmPlayer := newMP3Player(audioCtx, sampleRate, archive, "take-a-chance.mp3/Take a Chance.mp3", true)
 	hitPlayer := newMP3Player(audioCtx, sampleRate, archive, "danse-macabre-big-hit-1.mp3/Danse Macabre - Big Hit 1.mp3", false)
+	fireballSFX := decodeWAVBytes(sampleRate, archive, "foom_0.wav/foom_0.wav")
 
 	magewars := &magewars{
 		renderer:  r,
@@ -140,6 +142,12 @@ func main() {
 		alpha:     0.0,
 		bgmPlayer: bgmPlayer,
 	}
+
+	event.Subscribe(bus, func(evt *game.FireballCastEvent) {
+		p := audioCtx.NewPlayerFromBytes(fireballSFX)
+		p.SetVolume(0.5)
+		p.Play()
+	})
 
 	hitPlayed := false
 	event.Subscribe(bus, func(evt *game.CharacterKilledEvent) {
@@ -181,4 +189,20 @@ func newMP3Player(audioCtx *audio.Context, sampleRate int, archive *data.Archive
 	}
 	player.SetVolume(0.5)
 	return player
+}
+
+func decodeWAVBytes(sampleRate int, archive *data.Archive, name string) []byte {
+	wavData, ok := archive.GetWAV(name)
+	if !ok {
+		panic(fmt.Errorf("sound effect %q was not available", name))
+	}
+	stream, err := wav.DecodeWithSampleRate(sampleRate, bytes.NewReader(wavData))
+	if err != nil {
+		panic(fmt.Errorf("decode sound effect %q: %v", name, err))
+	}
+	pcm, err := io.ReadAll(stream)
+	if err != nil {
+		panic(fmt.Errorf("read sound effect %q: %v", name, err))
+	}
+	return pcm
 }
