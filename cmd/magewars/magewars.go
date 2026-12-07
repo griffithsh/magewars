@@ -11,6 +11,7 @@ import (
 	"github.com/griffithsh/magewars/internal/graphics"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/audio"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 const bgmFadeDuration = 800 * time.Millisecond
@@ -19,8 +20,11 @@ type magewars struct {
 	renderer    *graphics.Renderer
 	camera      *graphics.Camera
 	w           *ecs.World
+	level       *game.Level
 	alpha       float64
 	bgmPlayer   *audio.Player
+	hitPlayer   *audio.Player
+	hitPlayed   bool
 	fadingOut   bool
 	fadeElapsed time.Duration
 }
@@ -30,6 +34,10 @@ var errExitGame = errors.New("game has completed")
 func (m *magewars) Update() error {
 	if ebiten.IsKeyPressed(ebiten.KeyEscape) {
 		return errExitGame
+	}
+
+	if ebiten.IsKeyPressed(ebiten.KeyControl) && inpututil.IsKeyJustPressed(ebiten.KeyR) {
+		m.reset()
 	}
 
 	if m.w.Exists(m.camera.Target) {
@@ -107,4 +115,32 @@ func (m *magewars) Draw(screen *ebiten.Image) {
 
 func (m *magewars) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
 	return outsideWidth, outsideHeight
+}
+
+func (m *magewars) reset() {
+	toDestroy := m.w.QueryAny(
+		reflect.TypeOf((*game.CharacterState)(nil)),
+		reflect.TypeOf((*game.Projectile)(nil)),
+	)
+	for _, e := range toDestroy {
+		m.w.DestroyEntity(e)
+	}
+
+	player, _ := spawnMages(m.w, m.level)
+	m.camera.Follow(m.w, player, true)
+
+	m.fadingOut = false
+	m.fadeElapsed = 0
+	m.hitPlayed = false
+	if m.hitPlayer != nil {
+		m.hitPlayer.Pause()
+		_ = m.hitPlayer.Rewind()
+	}
+	if m.bgmPlayer != nil {
+		m.bgmPlayer.SetVolume(0.5)
+		if !m.bgmPlayer.IsPlaying() {
+			_ = m.bgmPlayer.Rewind()
+			m.bgmPlayer.Play()
+		}
+	}
 }

@@ -63,70 +63,7 @@ func main() {
 		panic(fmt.Sprintf("not enough unoccupied spawn points in level %q: need 2, have %d", level.Name, len(level.Spawns)))
 	}
 
-	// Create a player-controlled mage
-	player := w.CreateEntity()
-	ecs.Add(w, player, &game.Position{Center: game.Center{X: level.Spawns[0].X, Y: level.Spawns[0].Y}, Layer: 10, Absolute: false})
-	ecs.Add(w, player, &game.CharacterState{
-		BaseAnimation: "mage-skeleton",
-		Facing:        game.DirectionSouth,
-		State:         game.StateIdle,
-	})
-	ecs.Add(w, player, &game.Velocity{})
-	ecs.Add(w, player, &game.GroundFriction{
-		Drag:     1.0,
-		Traction: 1.0,
-	})
-	ecs.Add(w, player, &game.MovementStats{
-		MaxForce:           2000.0,
-		BaseResponsiveness: 0.147,
-		MaxSpeed:           200.0,
-	})
-	ecs.Add(w, player, &game.Force{})
-	ecs.Add(w, player, &game.Acceleration{})
-	ecs.Add(w, player, &game.Mass{Value: 0.63})
-	ecs.Add(w, player, &game.CollidableCircle{
-		Radius: 16,
-	})
-	ecs.Add(w, player, &game.CastCooldown{
-		Duration: 400 * time.Millisecond,
-	})
-
-	// Create a CPU-controlled mage
-	cpu := w.CreateEntity()
-	ecs.Add(w, cpu, &game.Position{Center: game.Center{X: level.Spawns[1].X, Y: level.Spawns[1].Y}, Layer: 10, Absolute: false})
-	ecs.Add(w, cpu, &game.CharacterState{
-		BaseAnimation: "mage-skeleton",
-		Facing:        game.DirectionSouth,
-		State:         game.StateIdle,
-	})
-	ecs.Add(w, cpu, &game.Velocity{})
-	ecs.Add(w, cpu, &game.GroundFriction{
-		Drag:     1.0,
-		Traction: 1.0,
-	})
-	ecs.Add(w, cpu, &game.MovementStats{
-		MaxForce:           2000.0,
-		BaseResponsiveness: 0.147,
-		MaxSpeed:           200.0,
-	})
-	ecs.Add(w, cpu, &game.Force{})
-	ecs.Add(w, cpu, &game.Acceleration{})
-	ecs.Add(w, cpu, &game.Mass{Value: 0.93})
-	ecs.Add(w, cpu, &game.CollidableCircle{
-		Radius: 16,
-	})
-	ecs.Add(w, cpu, &game.CastCooldown{
-		Duration: 600 * time.Millisecond,
-	})
-	ecs.Add(w, cpu, &game.SimpleMageAI{
-		Target:         player,
-		MinRange:       90,
-		MaxRange:       240,
-		AlignTolerance: 20,
-	})
-
 	cam := graphics.NewCamera()
-	cam.Follow(w, player, true)
 	cam.SetBoundsFromLevel(level.PixelWidth(), level.PixelHeight())
 
 	const sampleRate = 44100
@@ -139,9 +76,12 @@ func main() {
 		renderer:  r,
 		camera:    cam,
 		w:         w,
+		level:     level,
 		alpha:     0.0,
 		bgmPlayer: bgmPlayer,
+		hitPlayer: hitPlayer,
 	}
+	magewars.reset()
 
 	event.Subscribe(bus, func(evt *game.FireballCastEvent) {
 		p := audioCtx.NewPlayerFromBytes(fireballSFX)
@@ -149,12 +89,11 @@ func main() {
 		p.Play()
 	})
 
-	hitPlayed := false
 	event.Subscribe(bus, func(evt *game.CharacterKilledEvent) {
 		magewars.fadingOut = true
-		if !hitPlayed {
+		if !magewars.hitPlayed {
 			hitPlayer.Play()
-			hitPlayed = true
+			magewars.hitPlayed = true
 		}
 	})
 
@@ -205,4 +144,46 @@ func decodeWAVBytes(sampleRate int, archive *data.Archive, name string) []byte {
 		panic(fmt.Errorf("read sound effect %q: %v", name, err))
 	}
 	return pcm
+}
+
+func spawnMages(w *ecs.World, level *game.Level) (player, cpu ecs.Entity) {
+	player = spawnMage(w, level.Spawns[0], 0.63, 400*time.Millisecond)
+	cpu = spawnMage(w, level.Spawns[1], 0.93, 600*time.Millisecond)
+	ecs.Add(w, cpu, &game.SimpleMageAI{
+		Target:         player,
+		MinRange:       90,
+		MaxRange:       240,
+		AlignTolerance: 20,
+	})
+	return player, cpu
+}
+
+func spawnMage(w *ecs.World, spawn game.Vector2, mass float64, castCooldown time.Duration) ecs.Entity {
+	e := w.CreateEntity()
+	ecs.Add(w, e, &game.Position{Center: game.Center{X: spawn.X, Y: spawn.Y}, Layer: 10, Absolute: false})
+	ecs.Add(w, e, &game.CharacterState{
+		BaseAnimation: "mage-skeleton",
+		Facing:        game.DirectionSouth,
+		State:         game.StateIdle,
+	})
+	ecs.Add(w, e, &game.Velocity{})
+	ecs.Add(w, e, &game.GroundFriction{
+		Drag:     1.0,
+		Traction: 1.0,
+	})
+	ecs.Add(w, e, &game.MovementStats{
+		MaxForce:           2000.0,
+		BaseResponsiveness: 0.147,
+		MaxSpeed:           200.0,
+	})
+	ecs.Add(w, e, &game.Force{})
+	ecs.Add(w, e, &game.Acceleration{})
+	ecs.Add(w, e, &game.Mass{Value: mass})
+	ecs.Add(w, e, &game.CollidableCircle{
+		Radius: 16,
+	})
+	ecs.Add(w, e, &game.CastCooldown{
+		Duration: castCooldown,
+	})
+	return e
 }
