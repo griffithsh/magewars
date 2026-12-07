@@ -2,8 +2,8 @@
 
 ## Project Scope & Stage
 
-Mage Wars is an early MVP prototype of a 2D arena mage battle game in Go (`ebiten/v2`).
-See [docs/mvp/README.md](docs/mvp/README.md) for current scope and implemented/remaining systems.
+Mage Wars is an in development prototype of a 2D arena mage battle game in Go (`ebiten/v2`).
+The files in [docs/milestones/](docs/milestones/) contain the feature roadmap separated into _ordered_ milestone releases. All files that describe a version/release/milestone should contain a Status: line describing whether they are complete, in progress, or not started.
 
 **Out of scope for now** (do not add or wire up unless asked):
 - UI, menus, or user configuration screens

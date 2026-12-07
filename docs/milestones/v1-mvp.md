@@ -1,5 +1,9 @@
 # Minimal playable scope
 
+Status: Complete
+
+## Description
+
 There is an arena
   - the arena has a cool tileset
   - the arena has collision zones (cover and impassable regions etc)
@@ -18,7 +22,7 @@ they both have a fireball skill
   - fireball deals damage to mages
   - mages die when they get hit too much
 
-## out of scope
+## Out of Scope
 
 any UI stuff (no config, so no UI needed)
 A minimap (great to have in a more finished game, skippable for MVP)
@@ -27,7 +31,7 @@ Alternative control schemes (just keyboard is fine for now)
 networking (leave server-client mechanics out of this, when the game is playable, then we can revisit)
 Multiple builds (no WASM)
 
-## Need to implement
+## Tasks
 
 - EventBus ✅
 - AnimationSystem ✅
@@ -84,6 +88,8 @@ Multiple builds (no WASM)
 - ControlSystem / Intent Architecture ✅ (Decouples intent producers like player keyboard, CPU AI script, and network packets from execution systems like SteeringSystem and CastSystem)
 - Music track for intense battle atmosphere ✅
   - source a track (incompetech?)
+    - strength of the titans?
+    - take a chance?
   - wire in a music player
 - Fireball "whoosh" SFX ✅
   - Source a sound effect
