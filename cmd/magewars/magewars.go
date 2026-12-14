@@ -27,6 +27,7 @@ type magewars struct {
 	hitPlayed   bool
 	fadingOut   bool
 	fadeElapsed time.Duration
+	gamepadIDs  []ebiten.GamepadID
 }
 
 var errExitGame = errors.New("game has completed")
@@ -41,20 +42,21 @@ func (m *magewars) Update() error {
 	}
 
 	if m.w.Exists(m.camera.Target) {
-		var mi game.MovementIntent
-		if ebiten.IsKeyPressed(ebiten.KeyArrowUp) {
-			mi.Y = -1.0
-		} else if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
-			mi.Y = 1.0
+		cs := keyboardControllerState()
+		m.gamepadIDs = ebiten.AppendGamepadIDs(m.gamepadIDs[:0])
+		for _, id := range m.gamepadIDs {
+			gp := gamepadControllerState(id)
+			if gp.MoveX != 0 || gp.MoveY != 0 || gp.Cast {
+				cs = gp
+				break
+			}
 		}
-		if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) {
-			mi.X = -1.0
-		} else if ebiten.IsKeyPressed(ebiten.KeyArrowRight) {
-			mi.X = 1.0
-		}
-		ecs.Add(m.w, m.camera.Target, &mi)
+		ecs.Add(m.w, m.camera.Target, &game.MovementIntent{
+			X: cs.MoveX,
+			Y: cs.MoveY,
+		})
 		ecs.Add(m.w, m.camera.Target, &game.CastIntent{
-			Active: ebiten.IsKeyPressed(ebiten.KeySpace),
+			Active: cs.Cast,
 		})
 	}
 

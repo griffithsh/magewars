@@ -1,6 +1,6 @@
 # Making Friends
 
-Status: Not started
+Status: In progress
 
 ## Description
 
@@ -27,9 +27,9 @@ The making friends release is about adding the functionality for everyone to pla
 ## Tasks
 
 - **Input**
-  - [ ] Support Gamepad input (left stick with deadzone + normalized analog `MovementIntent`, D-pad optional, standard button for cast)
+  - [x] Support Gamepad input (left stick with deadzone + normalized analog `MovementIntent`, D-pad optional, standard button for cast)
   - [ ] Support Touch input (virtual thumbstick on left, cast button on right, normalized analog `MovementIntent`, multi-touch tracking)
-  - [ ] Handle input source priority cleanly when keyboard and gamepad are both available
+  - [x] Handle input source priority cleanly when keyboard and gamepad are both available
 - **Asset Packaging**
   - [ ] Embed `magewars.data` with `//go:embed` and update `cmd/magewars/main.go` to load from the embedded FS
 - **WASM / Web Support**
