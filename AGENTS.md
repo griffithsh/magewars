@@ -22,6 +22,7 @@ Avoid accumulating tests for prototype gameplay code.
 
 - **Custom ECS (`ecs/`):** Uses `ecs.World`, `ecs.Add`, `ecs.Get`, `World.Query`, and `System.Update(w, dt)`. Keep things direct; do not introduce external ECS libraries or extra abstraction layers.
 - **Intent decoupling:** Input producers (keyboard input in `cmd/magewars/magewars.go`, CPU logic in `internal/game/ai.go`) write `MovementIntent` and `CastIntent` components; execution systems (`SteeringSystem`, `CastSystem`) consume them. Preserve this separation.
+- **Controller-native input:** A controller is the canonical input scheme; keyboard and touch (virtual on-screen controller) emulate it. Do not add mouse/pointing-device input in gameplay or menus (see [docs/README.md](docs/README.md)).
 - **System ordering matters:** `MotionSystem` resets `Force` and `Acceleration` after integrating velocity/position, so force-producing systems must run before it. `CollisionSystem` and `CollisionReversionSystem` also depend on update order relative to motion/projectiles.
 - **Assets:** `magewars.data` is a symlink to an external directory (`/home/huw/src/magewars-tiled/magewars.data`), and `embedded/` holds embedded assets.
 
