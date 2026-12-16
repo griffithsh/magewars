@@ -45,14 +45,28 @@ func gamepadControllerState(id ebiten.GamepadID) ControllerState {
 	if ebiten.IsStandardGamepadLayoutAvailable(id) {
 		x = ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal)
 		y = ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical)
-		cast = ebiten.IsStandardGamepadButtonPressed(id, ebiten.StandardGamepadButtonRightBottom)
+		for _, b := range []ebiten.StandardGamepadButton{
+			ebiten.StandardGamepadButtonRightBottom,
+			ebiten.StandardGamepadButtonRightRight,
+			ebiten.StandardGamepadButtonRightLeft,
+			ebiten.StandardGamepadButtonRightTop,
+		} {
+			if ebiten.IsStandardGamepadButtonPressed(id, b) {
+				cast = true
+				break
+			}
+		}
 	} else {
 		if ebiten.GamepadAxisCount(id) >= 2 {
 			x = ebiten.GamepadAxisValue(id, 0)
 			y = ebiten.GamepadAxisValue(id, 1)
 		}
-		if ebiten.GamepadButtonCount(id) >= 1 {
-			cast = ebiten.IsGamepadButtonPressed(id, ebiten.GamepadButton0)
+		n := min(4, ebiten.GamepadButtonCount(id))
+		for i := 0; i < n; i++ {
+			if ebiten.IsGamepadButtonPressed(id, ebiten.GamepadButton(i)) {
+				cast = true
+				break
+			}
 		}
 	}
 

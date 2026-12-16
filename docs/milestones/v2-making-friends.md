@@ -35,7 +35,7 @@ The making friends release is about adding the functionality for everyone to pla
   - [x] Decide cast input lifecycle representation (stateless `ControllerState` / `CastIntent` `bool` in `v2`; edge detection in `CastSystem` for `v4`) and gamepad cast button mapping (any of the 4 face buttons)
   - [x] Decide touch controller stick behavior (floating origin) and visibility (show only after touch detected)
   - [x] Decide whether to support alternate keyboard bindings (keep Arrow keys + `Space` only; defer key remapping to a later milestone)
-  - [ ] Update gamepad cast mapping to accept any of the 4 face buttons (`RightBottom`, `RightRight`, `RightLeft`, `RightTop`, with `GamepadButton0`–`3` fallback)
+  - [x] Update gamepad cast mapping to accept any of the 4 face buttons (`RightBottom`, `RightRight`, `RightLeft`, `RightTop`, with `GamepadButton0`–`3` fallback)
   - [ ] Support facing lock (`LockFacing` on `ControllerState` / `MovementIntent`, skip `Facing` update in `CharacterStateSystem` when held; `L1`/`L2`/`R1`/`R2` on gamepad, `Shift` on keyboard)
   - [ ] Playtest and decide analog stick speed scaling (proportional `0..1` vs. snap to `1.0` past deadzone) and `stickDeadzone` tuning
 - **Viewport & Camera Scaling**
