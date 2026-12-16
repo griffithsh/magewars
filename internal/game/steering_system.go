@@ -14,7 +14,8 @@ type MovementStats struct {
 
 type MovementIntent struct {
 	// X and Y define desired velocity in the scale -1.0 to 1.0
-	X, Y float64
+	X, Y       float64
+	LockFacing bool
 }
 
 type GroundFriction struct {

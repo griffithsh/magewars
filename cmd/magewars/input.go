@@ -8,9 +8,10 @@ import (
 
 // ControllerState represents the canonical controller input state.
 type ControllerState struct {
-	MoveX float64
-	MoveY float64
-	Cast  bool
+	MoveX      float64
+	MoveY      float64
+	Cast       bool
+	LockFacing bool
 }
 
 func keyboardControllerState() ControllerState {
@@ -33,29 +34,40 @@ func keyboardControllerState() ControllerState {
 	}
 
 	cs.Cast = ebiten.IsKeyPressed(ebiten.KeySpace)
+	cs.LockFacing = ebiten.IsKeyPressed(ebiten.KeyShift)
 	return cs
 }
 
 const stickDeadzone = 0.15
 
+func anyStandardButtonPressed(id ebiten.GamepadID, buttons ...ebiten.StandardGamepadButton) bool {
+	for _, b := range buttons {
+		if ebiten.IsStandardGamepadButtonPressed(id, b) {
+			return true
+		}
+	}
+	return false
+}
+
 func gamepadControllerState(id ebiten.GamepadID) ControllerState {
 	var x, y float64
-	var cast bool
+	var cast, lockFacing bool
 
 	if ebiten.IsStandardGamepadLayoutAvailable(id) {
 		x = ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickHorizontal)
 		y = ebiten.StandardGamepadAxisValue(id, ebiten.StandardGamepadAxisLeftStickVertical)
-		for _, b := range []ebiten.StandardGamepadButton{
+		cast = anyStandardButtonPressed(id,
 			ebiten.StandardGamepadButtonRightBottom,
 			ebiten.StandardGamepadButtonRightRight,
 			ebiten.StandardGamepadButtonRightLeft,
 			ebiten.StandardGamepadButtonRightTop,
-		} {
-			if ebiten.IsStandardGamepadButtonPressed(id, b) {
-				cast = true
-				break
-			}
-		}
+		)
+		lockFacing = anyStandardButtonPressed(id,
+			ebiten.StandardGamepadButtonFrontTopLeft,
+			ebiten.StandardGamepadButtonFrontBottomLeft,
+			ebiten.StandardGamepadButtonFrontTopRight,
+			ebiten.StandardGamepadButtonFrontBottomRight,
+		)
 	} else {
 		if ebiten.GamepadAxisCount(id) >= 2 {
 			x = ebiten.GamepadAxisValue(id, 0)
@@ -100,8 +112,9 @@ func gamepadControllerState(id ebiten.GamepadID) ControllerState {
 	}
 
 	return ControllerState{
-		MoveX: x,
-		MoveY: y,
-		Cast:  cast,
+		MoveX:      x,
+		MoveY:      y,
+		Cast:       cast,
+		LockFacing: lockFacing,
 	}
 }

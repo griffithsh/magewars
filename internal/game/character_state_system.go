@@ -39,7 +39,9 @@ func (s *CharacterStateSystem) Update(w *ecs.World, t time.Duration) error {
 		hasIntent := mi != nil && (mi.X != 0 || mi.Y != 0)
 
 		if hasIntent {
-			cs.Facing = DirectionFromVector(mi.X, mi.Y, cs.Facing)
+			if !mi.LockFacing {
+				cs.Facing = DirectionFromVector(mi.X, mi.Y, cs.Facing)
+			}
 
 			// If moving in opposite direction to existing high velocity, entity is skidding
 			if v != nil && speedSq > deadStop && (v.X*mi.X+v.Y*mi.Y) < 0 {

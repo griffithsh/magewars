@@ -46,14 +46,15 @@ func (m *magewars) Update() error {
 		m.gamepadIDs = ebiten.AppendGamepadIDs(m.gamepadIDs[:0])
 		for _, id := range m.gamepadIDs {
 			gp := gamepadControllerState(id)
-			if gp.MoveX != 0 || gp.MoveY != 0 || gp.Cast {
+			if gp.MoveX != 0 || gp.MoveY != 0 || gp.Cast || gp.LockFacing {
 				cs = gp
 				break
 			}
 		}
 		ecs.Add(m.w, m.camera.Target, &game.MovementIntent{
-			X: cs.MoveX,
-			Y: cs.MoveY,
+			X:          cs.MoveX,
+			Y:          cs.MoveY,
+			LockFacing: cs.LockFacing,
 		})
 		ecs.Add(m.w, m.camera.Target, &game.CastIntent{
 			Active: cs.Cast,
