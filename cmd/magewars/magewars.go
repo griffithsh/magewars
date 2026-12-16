@@ -67,11 +67,6 @@ func (m *magewars) Update() error {
 		return fmt.Errorf("Update ECS Systems: %v", err)
 	}
 
-	// Keep the camera's viewport dimensions current for bounds clamping.
-	sw, sh := ebiten.WindowSize()
-	m.camera.ScreenWidth = float64(sw)
-	m.camera.ScreenHeight = float64(sh)
-
 	m.camera.Update(m.w, dt)
 
 	if m.fadingOut && m.bgmPlayer != nil {
@@ -99,24 +94,14 @@ func (m *magewars) Update() error {
 }
 
 func (m *magewars) Draw(screen *ebiten.Image) {
-	w, h := ebiten.WindowSize()
-
-	// In the original implementation of this in squads, the window size was
-	// passed down to Renderer.Render, probably redundantly. If this ever
-	// panics, then it wasn't redundant, the screen that ebiten gives us was a
-	// different size to the "WindowSize" that ebiten also provides. Go back to
-	// the original implementation and investigate why.
-	screenW, screenH := float64(screen.Bounds().Dx()), float64(screen.Bounds().Dy())
-	if w != int(screenW) || h != int(screenH) {
-		panic(fmt.Sprintf("mismatched sizes: %dx%d vs %dx%d", w, h, int(screenW), int(screenH)))
-	}
-
 	if err := m.renderer.Render(m.w, screen, m.camera.X, m.camera.Y, m.camera.Zoom); err != nil {
 		panic("Draw frame: " + err.Error())
 	}
 }
 
 func (m *magewars) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
+	m.camera.ScreenWidth = float64(outsideWidth)
+	m.camera.ScreenHeight = float64(outsideHeight)
 	return outsideWidth, outsideHeight
 }
 

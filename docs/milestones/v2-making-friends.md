@@ -39,8 +39,8 @@ The making friends release is about adding the functionality for everyone to pla
   - [x] Support facing lock (`LockFacing` on `ControllerState` / `MovementIntent`, skip `Facing` update in `CharacterStateSystem` when held; `L1`/`L2`/`R1`/`R2` on gamepad, `Shift` on keyboard)
   - [x] Playtest and decide analog stick speed scaling (proportional `0..1` vs. snap to `1.0` past deadzone) and `stickDeadzone` tuning
 - **Viewport & Camera Scaling**
-  - [ ] Remove the `ebiten.WindowSize()` vs `screen.Bounds()` mismatch panic in `cmd/magewars/magewars.go` and update `camera.ScreenWidth` / `camera.ScreenHeight` from `screen.Bounds()` (or `Layout`) instead of `ebiten.WindowSize()`
-  - [ ] Add equal-area viewport scaling (`sqrt((ScreenWidth * ScreenHeight) / (refW * refH))`) to `Camera` in `internal/graphics/camera.go` so `MinZoom`..`MaxZoom` preserves the same visible world area and dramatic opponent-proximity zoom across all screen sizes
+  - [x] Remove the `ebiten.WindowSize()` vs `screen.Bounds()` mismatch panic in `cmd/magewars/magewars.go` and update `camera.ScreenWidth` / `camera.ScreenHeight` from `screen.Bounds()` (or `Layout`) instead of `ebiten.WindowSize()`
+  - [x] Add equal-area viewport scaling (`sqrt((ScreenWidth * ScreenHeight) / (refW * refH))`) to `Camera` in `internal/graphics/camera.go` so `MinZoom`..`MaxZoom` preserves the same visible world area and dramatic opponent-proximity zoom across all screen sizes
 - **Touch Input**
   - [ ] Support Touch input (floating-origin thumbstick + facing-lock button above it on the left, cast button on the right, normalized analog `MovementIntent`, multi-touch tracking, show-on-touch visibility, and priority alongside keyboard/gamepad)
 - **Asset Packaging (`js/wasm` only)**

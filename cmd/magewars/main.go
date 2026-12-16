@@ -63,7 +63,11 @@ func main() {
 		panic(fmt.Sprintf("not enough unoccupied spawn points in level %q: need 2, have %d", level.Name, len(level.Spawns)))
 	}
 
+	const windowWidth, windowHeight = 1680, 1050
+
 	cam := graphics.NewCamera()
+	cam.RefWidth = windowWidth
+	cam.RefHeight = windowHeight
 	cam.SetBoundsFromLevel(level.PixelWidth(), level.PixelHeight())
 
 	const sampleRate = 44100
@@ -99,7 +103,7 @@ func main() {
 
 	bgmPlayer.Play()
 
-	ebiten.SetWindowSize(1680, 1050)
+	ebiten.SetWindowSize(windowWidth, windowHeight)
 	if err := ebiten.RunGame(magewars); err != nil {
 		if err == errExitGame {
 			fmt.Println("Fare well...")

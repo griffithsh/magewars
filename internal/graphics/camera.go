@@ -42,6 +42,12 @@ type Camera struct {
 	// pixels. They must be kept up to date by the game loop so that bounds
 	// clamping can account for the viewport size.
 	ScreenWidth, ScreenHeight float64
+
+	// RefWidth and RefHeight are the baseline viewport dimensions that
+	// MinZoom and MaxZoom are calibrated against. When both are > 0, zoom is
+	// scaled by sqrt((ScreenWidth*ScreenHeight)/(RefWidth*RefHeight)) so all
+	// screen sizes see the same world area.
+	RefWidth, RefHeight float64
 }
 
 // NewCamera creates a new Camera with sensible defaults.
@@ -137,10 +143,18 @@ func (c *Camera) updateZoom(w *ecs.World, targetCenter game.Center, delta float6
 	c.Zoom += (targetZoom - c.Zoom) * factor
 }
 
+func (c *Camera) viewportScale() float64 {
+	if c.ScreenWidth <= 0 || c.ScreenHeight <= 0 || c.RefWidth <= 0 || c.RefHeight <= 0 {
+		return 1.0
+	}
+	return math.Sqrt((c.ScreenWidth * c.ScreenHeight) / (c.RefWidth * c.RefHeight))
+}
+
 func (c *Camera) desiredZoom(w *ecs.World, targetCenter game.Center) float64 {
+	scale := c.viewportScale()
 	minDist, found := c.closestOpponentDistance(w, targetCenter)
 	if !found {
-		return c.MinZoom
+		return c.MinZoom * scale
 	}
 
 	var t float64
@@ -159,7 +173,7 @@ func (c *Camera) desiredZoom(w *ecs.World, targetCenter game.Center) float64 {
 
 	// Smoothstep for a gradual start and finish to the zoom transition.
 	smooth := t * t * (3.0 - 2.0*t)
-	return c.MinZoom + (c.MaxZoom-c.MinZoom)*smooth
+	return (c.MinZoom + (c.MaxZoom-c.MinZoom)*smooth) * scale
 }
 
 func (c *Camera) closestOpponentDistance(w *ecs.World, targetCenter game.Center) (float64, bool) {
