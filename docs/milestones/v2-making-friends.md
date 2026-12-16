@@ -49,10 +49,10 @@ The making friends release is about adding the functionality for everyone to pla
   - [ ] Disable `Escape`-to-quit in `cmd/magewars/magewars.go` when `runtime.GOOS == "js"` (or via `//go:build` constant)
   - [ ] Add a `js/wasm` splash screen state before starting gameplay and calling `bgmPlayer.Play()`, unlocked by keyboard (`Enter`/`Space`), gamepad button, or touch tap
 - **Build Scripts (`build.sh`)**
-  - [ ] Copy `magewars.data` (resolving symlink with `cp -L`) into `dist/magewars.data` alongside `index.html` and `magewars.wasm`
-  - [ ] Build `dist/magewars.wasm` (`GOOS=js GOARCH=wasm go build -o ./dist/magewars.wasm ./cmd/magewars`)
-  - [ ] Copy `$(go env GOROOT)/lib/wasm/wasm_exec.js` into `dist/`
-  - [ ] Add a minimal `index.html` host page (full-viewport canvas, loads `wasm_exec.js` and `magewars.wasm`) and copy it into `dist/`
-  - [ ] Windows build (`GOOS=windows GOARCH=amd64`, `-ldflags="-H=windowsgui"`)
-  - [ ] macOS build (`GOOS=darwin` for `arm64` / `amd64`)
-  - [ ] Linux build (`GOOS=linux GOARCH=amd64`)
+  - [x] Copy `magewars.data` (resolving symlink with `cp -L`) into `dist/magewars.data` alongside `index.html` and `magewars.wasm`
+  - [x] Build `dist/magewars.wasm` (`GOOS=js GOARCH=wasm go build -o ./dist/magewars.wasm ./cmd/magewars`)
+  - [x] Copy `$(go env GOROOT)/lib/wasm/wasm_exec.js` into `dist/`
+  - [x] Add a minimal `index.html` host page (full-viewport canvas, loads `wasm_exec.js` and `magewars.wasm`) and copy it into `dist/`
+  - [x] Windows build (`GOOS=windows GOARCH=amd64`, `-ldflags="-H=windowsgui"`)
+  - [x] macOS build (`GOOS=darwin` for `arm64` / `amd64`)
+  - [x] Linux build (`GOOS=linux GOARCH=amd64`)
