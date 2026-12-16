@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"image/color"
 	"io"
-	"os"
 	"time"
 
 	"github.com/griffithsh/magewars/ecs"
@@ -22,10 +21,11 @@ import (
 func main() {
 	archive, err := data.NewArchive()
 
-	f, err := os.Open("./magewars.data")
+	f, err := openGameData()
 	if err != nil {
 		panic(fmt.Errorf("open: %v", err))
 	}
+	defer f.Close()
 	err = archive.Load(f)
 	if err != nil {
 		panic(fmt.Errorf("load archive: %v", err))

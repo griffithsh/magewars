@@ -16,7 +16,7 @@ The making friends release is about adding the functionality for everyone to pla
 ## Decisions
 
 - **Controller-native input model:** A controller/gamepad is the canonical input scheme; keyboard and touch inputs emulate a controller (no mouse/pointer input, including in menus).
-- **Asset packaging:** Load `./magewars.data` from disk on desktop (`!js`), and embed `magewars.data` via `//go:embed` only for `js/wasm` builds (copied temporarily by `build.sh`, never committed to this repo).
+- **Asset packaging:** Load `./magewars.data` from disk on desktop (`!js`), and fetch `magewars.data` over HTTP via `http.Get` on `js/wasm` builds (copied to `dist/magewars.data` by `build.sh`).
 - **Touch controls:** Virtual on-screen controller (floating-origin thumbstick and facing-lock button above it on the left, cast button on the right, leaving room for additional spell buttons in `v4`). Hidden until touch input is detected (and hidden again if keyboard/gamepad input is used).
 - **Cast input lifecycle:** `ControllerState` is permanently a stateless, instantaneous snapshot (no press/hold/release history). In `v2`, `Cast` and `CastIntent.Active` remain `bool`; any edge detection (`JustPressed`/`JustReleased` for aimed/channeled spells in `v4`) will live downstream in the gameplay/ECS layer (`CastSystem`).
 - **Gamepad cast buttons:** Standardize on the 4 face buttons (`StandardGamepadButtonRightBottom`, `RightRight`, `RightLeft`, `RightTop`, with `GamepadButton0`–`3` fallback). In `v2`, pressing any of the 4 triggers fireball; in `v4`, they map to the 4 distinct spells.
@@ -44,13 +44,12 @@ The making friends release is about adding the functionality for everyone to pla
 - **Touch Input**
   - [ ] Support Touch input (floating-origin thumbstick + facing-lock button above it on the left, cast button on the right, normalized analog `MovementIntent`, multi-touch tracking, show-on-touch visibility, and priority alongside keyboard/gamepad)
 - **Asset Packaging (`js/wasm` only)**
-  - [ ] Extract `magewars.data` opening in `cmd/magewars/main.go` into a build-tagged helper (`data_desktop.go` with `//go:build !js` using `os.Open("./magewars.data")`, and `data_wasm.go` with `//go:build js && wasm` using `//go:embed magewars.data`)
-  - [ ] Add the temporary embedded `magewars.data` path to `.gitignore` so it is never committed
+  - [x] Extract `magewars.data` opening in `cmd/magewars/main.go` into a build-tagged helper (`data_desktop.go` with `//go:build !js` using `os.Open("./magewars.data")`, and `data_wasm.go` with `//go:build js && wasm` using `http.Get("magewars.data")`)
 - **WASM / Web Support**
   - [ ] Disable `Escape`-to-quit in `cmd/magewars/magewars.go` when `runtime.GOOS == "js"` (or via `//go:build` constant)
   - [ ] Add a `js/wasm` splash screen state before starting gameplay and calling `bgmPlayer.Play()`, unlocked by keyboard (`Enter`/`Space`), gamepad button, or touch tap
 - **Build Scripts (`build.sh`)**
-  - [ ] Copy `magewars.data` (resolving symlink with `cp -L`) into the `cmd/magewars/` embed location before building WASM, and remove it afterwards (e.g. via `trap`)
+  - [ ] Copy `magewars.data` (resolving symlink with `cp -L`) into `dist/magewars.data` alongside `index.html` and `magewars.wasm`
   - [ ] Build `dist/magewars.wasm` (`GOOS=js GOARCH=wasm go build -o ./dist/magewars.wasm ./cmd/magewars`)
   - [ ] Copy `$(go env GOROOT)/lib/wasm/wasm_exec.js` into `dist/`
   - [ ] Add a minimal `index.html` host page (full-viewport canvas, loads `wasm_exec.js` and `magewars.wasm`) and copy it into `dist/`
