@@ -38,7 +38,10 @@ func keyboardControllerState() ControllerState {
 	return cs
 }
 
-const stickDeadzone = 0.15
+const (
+	stickDeadzone      = 0.15
+	stickOuterDeadzone = 0.85
+)
 
 func anyStandardButtonPressed(id ebiten.GamepadID, buttons ...ebiten.StandardGamepadButton) bool {
 	for _, b := range buttons {
@@ -86,8 +89,8 @@ func gamepadControllerState(id ebiten.GamepadID) ControllerState {
 	if mag < stickDeadzone {
 		x, y = 0, 0
 	} else {
-		// Rescale [stickDeadzone, 1.0] -> [0.0, 1.0] and clamp to unit circle.
-		scaled := min(1.0, (mag-stickDeadzone)/(1.0-stickDeadzone))
+		// Rescale [stickDeadzone, stickOuterDeadzone] -> [0.0, 1.0], snapping >= stickOuterDeadzone to 1.0.
+		scaled := min(1.0, (mag-stickDeadzone)/(stickOuterDeadzone-stickDeadzone))
 		x = (x / mag) * scaled
 		y = (y / mag) * scaled
 	}
