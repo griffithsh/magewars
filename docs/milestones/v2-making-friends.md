@@ -42,7 +42,7 @@ The making friends release is about adding the functionality for everyone to pla
   - [x] Remove the `ebiten.WindowSize()` vs `screen.Bounds()` mismatch panic in `cmd/magewars/magewars.go` and update `camera.ScreenWidth` / `camera.ScreenHeight` from `screen.Bounds()` (or `Layout`) instead of `ebiten.WindowSize()`
   - [x] Add equal-area viewport scaling (`sqrt((ScreenWidth * ScreenHeight) / (refW * refH))`) to `Camera` in `internal/graphics/camera.go` so `MinZoom`..`MaxZoom` preserves the same visible world area and dramatic opponent-proximity zoom across all screen sizes
 - **Touch Input**
-  - [ ] Support Touch input (floating-origin thumbstick + facing-lock button above it on the left, cast button on the right, normalized analog `MovementIntent`, multi-touch tracking, show-on-touch visibility, and priority alongside keyboard/gamepad)
+  - [x] Support Touch input (floating-origin thumbstick + facing-lock button above it on the left, cast button on the right, normalized analog `MovementIntent`, multi-touch tracking, show-on-touch visibility, and priority alongside keyboard/gamepad)
 - **Asset Packaging (`js/wasm` only)**
   - [x] Extract `magewars.data` opening in `cmd/magewars/main.go` into a build-tagged helper (`data_desktop.go` with `//go:build !js` using `os.Open("./magewars.data")`, and `data_wasm.go` with `//go:build js && wasm` using `http.Get("magewars.data")`)
 - **WASM / Web Support**

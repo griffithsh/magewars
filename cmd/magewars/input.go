@@ -43,6 +43,20 @@ const (
 	stickOuterDeadzone = 0.85
 )
 
+func isControllerActive(cs ControllerState) bool {
+	return cs.MoveX != 0 || cs.MoveY != 0 || cs.Cast || cs.LockFacing
+}
+
+func scaleStick(x, y float64) (float64, float64) {
+	mag := math.Hypot(x, y)
+	if mag < stickDeadzone {
+		return 0, 0
+	}
+	// Rescale [stickDeadzone, stickOuterDeadzone] -> [0.0, 1.0], snapping >= stickOuterDeadzone to 1.0.
+	scaled := min(1.0, (mag-stickDeadzone)/(stickOuterDeadzone-stickDeadzone))
+	return (x / mag) * scaled, (y / mag) * scaled
+}
+
 func anyStandardButtonPressed(id ebiten.GamepadID, buttons ...ebiten.StandardGamepadButton) bool {
 	for _, b := range buttons {
 		if ebiten.IsStandardGamepadButtonPressed(id, b) {
@@ -85,15 +99,7 @@ func gamepadControllerState(id ebiten.GamepadID) ControllerState {
 		}
 	}
 
-	mag := math.Hypot(x, y)
-	if mag < stickDeadzone {
-		x, y = 0, 0
-	} else {
-		// Rescale [stickDeadzone, stickOuterDeadzone] -> [0.0, 1.0], snapping >= stickOuterDeadzone to 1.0.
-		scaled := min(1.0, (mag-stickDeadzone)/(stickOuterDeadzone-stickDeadzone))
-		x = (x / mag) * scaled
-		y = (y / mag) * scaled
-	}
+	x, y = scaleStick(x, y)
 
 	// Fall back to D-pad when the left stick is within the deadzone.
 	if x == 0 && y == 0 && ebiten.IsStandardGamepadLayoutAvailable(id) {

@@ -28,6 +28,7 @@ type magewars struct {
 	fadingOut   bool
 	fadeElapsed time.Duration
 	gamepadIDs  []ebiten.GamepadID
+	touch       touchController
 }
 
 var errExitGame = errors.New("game has completed")
@@ -41,16 +42,39 @@ func (m *magewars) Update() error {
 		m.reset()
 	}
 
-	if m.w.Exists(m.camera.Target) {
-		cs := keyboardControllerState()
-		m.gamepadIDs = ebiten.AppendGamepadIDs(m.gamepadIDs[:0])
-		for _, id := range m.gamepadIDs {
-			gp := gamepadControllerState(id)
-			if gp.MoveX != 0 || gp.MoveY != 0 || gp.Cast || gp.LockFacing {
-				cs = gp
-				break
-			}
+	tc, hasTouch := m.touch.update(m.camera.ScreenWidth, m.camera.ScreenHeight)
+	tcActive := isControllerActive(tc)
+
+	kb := keyboardControllerState()
+	kbActive := isControllerActive(kb)
+
+	var gp ControllerState
+	gpActive := false
+	m.gamepadIDs = ebiten.AppendGamepadIDs(m.gamepadIDs[:0])
+	for _, id := range m.gamepadIDs {
+		candidate := gamepadControllerState(id)
+		if isControllerActive(candidate) {
+			gp = candidate
+			gpActive = true
+			break
 		}
+	}
+
+	var cs ControllerState
+	if tcActive {
+		cs = tc
+		m.touch.visible = true
+	} else if gpActive {
+		cs = gp
+		m.touch.visible = false
+	} else if kbActive {
+		cs = kb
+		m.touch.visible = false
+	} else if hasTouch {
+		m.touch.visible = true
+	}
+
+	if m.w.Exists(m.camera.Target) {
 		ecs.Add(m.w, m.camera.Target, &game.MovementIntent{
 			X:          cs.MoveX,
 			Y:          cs.MoveY,
@@ -97,6 +121,7 @@ func (m *magewars) Draw(screen *ebiten.Image) {
 	if err := m.renderer.Render(m.w, screen, m.camera.X, m.camera.Y, m.camera.Zoom); err != nil {
 		panic("Draw frame: " + err.Error())
 	}
+	m.touch.draw(screen)
 }
 
 func (m *magewars) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
