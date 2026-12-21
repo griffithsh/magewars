@@ -1,6 +1,6 @@
 # Making Friends
 
-Status: In progress
+Status: Complete
 
 ## Description
 
