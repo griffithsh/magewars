@@ -46,8 +46,8 @@ The making friends release is about adding the functionality for everyone to pla
 - **Asset Packaging (`js/wasm` only)**
   - [x] Extract `magewars.data` opening in `cmd/magewars/main.go` into a build-tagged helper (`data_desktop.go` with `//go:build !js` using `os.Open("./magewars.data")`, and `data_wasm.go` with `//go:build js && wasm` using `http.Get("magewars.data")`)
 - **WASM / Web Support**
-  - [ ] Disable `Escape`-to-quit in `cmd/magewars/magewars.go` when `runtime.GOOS == "js"` (or via `//go:build` constant)
-  - [ ] Add a `js/wasm` splash screen state before starting gameplay and calling `bgmPlayer.Play()`, unlocked by keyboard (`Enter`/`Space`), gamepad button, or touch tap
+  - [x] Disable `Escape`-to-quit in `cmd/magewars/magewars.go` when `runtime.GOOS == "js"` (or via `//go:build` constant)
+  - [x] Add a `js/wasm` splash screen state before starting gameplay and calling `bgmPlayer.Play()`, unlocked by keyboard (`Enter`/`Space`), gamepad button, or touch tap
 - **Build Scripts (`build.sh`)**
   - [x] Copy `magewars.data` (resolving symlink with `cp -L`) into `dist/magewars.data` alongside `index.html` and `magewars.wasm`
   - [x] Build `dist/magewars.wasm` (`GOOS=js GOARCH=wasm go build -o ./dist/magewars.wasm ./cmd/magewars`)

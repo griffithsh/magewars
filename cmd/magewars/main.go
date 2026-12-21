@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/color"
 	"io"
+	"runtime"
 	"time"
 
 	"github.com/griffithsh/magewars/ecs"
@@ -77,13 +78,14 @@ func main() {
 	fireballSFX := decodeWAVBytes(sampleRate, archive, "foom_0.wav/foom_0.wav")
 
 	magewars := &magewars{
-		renderer:  r,
-		camera:    cam,
-		w:         w,
-		level:     level,
-		alpha:     0.0,
-		bgmPlayer: bgmPlayer,
-		hitPlayer: hitPlayer,
+		renderer:        r,
+		camera:          cam,
+		w:               w,
+		level:           level,
+		alpha:           0.0,
+		bgmPlayer:       bgmPlayer,
+		hitPlayer:       hitPlayer,
+		waitingForStart: runtime.GOOS == "js",
 	}
 	magewars.reset()
 
@@ -101,7 +103,9 @@ func main() {
 		}
 	})
 
-	bgmPlayer.Play()
+	if !magewars.waitingForStart {
+		bgmPlayer.Play()
+	}
 
 	ebiten.SetWindowSize(windowWidth, windowHeight)
 	if err := ebiten.RunGame(magewars); err != nil {
